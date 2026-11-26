@@ -16,6 +16,9 @@ npm install        # uma vez
 ./build.sh         # ou ./build.sh novasenha
 ```
 
+## Publicação
+O GitHub Pages publica o branch `main` a partir da raiz. Cada envio para `main` atualiza o site em cerca de um minuto.
+
 ## Senha
 A senha provisória é `jogarjunto`. A proteção é leve: o repositório e os arquivos são públicos para quem souber o caminho.
 
