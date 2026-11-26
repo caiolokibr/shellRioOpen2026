@@ -339,10 +339,30 @@ function monta3D() {
   const cr = (a, b, c, d, k) => 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - 3 * c + d - a) * k * k * k);
   const QP = QUADROS.map(q => v3(q.pos)), QA = QUADROS.map(q => v3(q.alvo)), NQ = QUADROS.length - 1;
   const curva = (l, i, k, out) => { const a = l[Math.max(0, i - 1)], b = l[i], c = l[Math.min(NQ, i + 1)], d = l[Math.min(NQ, i + 2)]; out.set(cr(a.x, b.x, c.x, d.x, k), cr(a.y, b.y, c.y, d.y, k), cr(a.z, b.z, c.z, d.z, k)); };
+  // Enquadramento: em cada quadro, mede onde a caixa do estande cai na tela. Se não couber na área livre (entre o cabeçalho e o texto),
+  // a câmera recua; depois a imagem é deslocada para a caixa ficar no centro dessa área.
+  const camT = new THREE.PerspectiveCamera(45, LW / LH, 0.1, 200), LIVRE = { topo: 88 / LH, base: 500 / LH, larg: 0.88 };
+  const mede = (qd, i) => {
+    camT.position.copy(QP[i]); camT.fov = fovPara(qd); camT.lookAt(QA[i]); camT.updateProjectionMatrix(); camT.updateMatrixWorld();
+    const m = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    for (const x of [-7.44, 7.44]) for (const y of [0, 3.5]) for (const z of [-2.43, 2.5]) { const v = new THREE.Vector3(x, y, z).project(camT); m.x0 = Math.min(m.x0, v.x); m.x1 = Math.max(m.x1, v.x); m.y0 = Math.min(m.y0, v.y); m.y1 = Math.max(m.y1, v.y); }
+    return m;
+  };
+  const DX = [], DY = [];
+  QUADROS.forEach((qd, i) => {
+    if (qd.render) { DX[i] = 0; DY[i] = 0; return; }
+    let m = mede(qd, i);
+    for (let k = 0; k < 4; k++) {
+      const f = Math.max((m.y1 - m.y0) / 2 / (LIVRE.base - LIVRE.topo), (m.x1 - m.x0) / 2 / LIVRE.larg);
+      if (f <= 1.005) break;
+      QP[i].sub(QA[i]).multiplyScalar(f).add(QA[i]); m = mede(qd, i);
+    }
+    DX[i] = -(m.x0 + m.x1) / 4; DY[i] = (1 - (LIVRE.topo + LIVRE.base) - (m.y0 + m.y1) / 2) / 2;
+  });
   function poseDaConstrucao(t, alvoPose) {
     const i = clamp(Math.floor(t), 0, NQ), a = QUADROS[i], b = QUADROS[Math.min(NQ, i + 1)], k = clamp(t - i);
     curva(QP, i, k, alvoPose.pos); curva(QA, i, k, alvoPose.alvo); alvoPose.fov = fovPara(a) + (fovPara(b) - fovPara(a)) * suave(k);
-    const largo = camera.aspect > 1.2, ax = a.render ? 0 : largo ? 0.05 : 0, bx = b.render ? 0 : largo ? 0.05 : 0, ay = a.render ? 0 : largo ? 0.11 : 0.16, by = b.render ? 0 : largo ? 0.11 : 0.16;
+    const j = Math.min(NQ, i + 1), ax = DX[i], bx = DX[j], ay = DY[i], by = DY[j];
     alvoPose.dx = ax + (bx - ax) * k; alvoPose.dy = ay + (by - ay) * k;
   }
   let voo = null;
@@ -447,7 +467,7 @@ function monta3D() {
         precisa = Math.max(precisa, 1);
       }
       camera.position.copy(pose.pos); camera.lookAt(pose.alvo); camera.fov = pose.fov;
-      if (pose.dx > 0.001 || pose.dy > 0.001) camera.setViewOffset(LW, LH, -pose.dx * LW, pose.dy * LH, LW, LH); else if (camera.view) camera.clearViewOffset();
+      if (Math.abs(pose.dx) > 0.0005 || Math.abs(pose.dy) > 0.0005) camera.setViewOffset(LW, LH, -pose.dx * LW, pose.dy * LH, LW, LH); else if (camera.view) camera.clearViewOffset();
       camera.updateProjectionMatrix();
     }
     if (estado.animando) precisa = 2;
