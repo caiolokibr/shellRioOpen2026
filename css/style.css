@@ -150,14 +150,12 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .numero b { font-weight: 300; font-size: 96px; letter-spacing: -.05em; }
 .numeros .corpo { color: var(--mute); max-width: 24ch; }
 
-/* ---------- a leitura ---------- */
-#leitura { display: grid; grid-template-rows: auto auto auto; align-content: space-between; gap: 16px; }
-#leitura .l { margin-top: 10px; font-size: 54px; }
-.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.dois img { width: 100%; aspect-ratio: 1344 / 752; object-fit: cover; display: block; margin-bottom: 12px; }
-.dois h3 { font-weight: 400; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 4px; }
-.dois .corpo { color: var(--mute); }
-.leitura-fecho { border-top: 1px solid var(--ink); padding-top: 12px; font-size: 18px; }
+/* ---------- cena: imagem em tela cheia com legenda ---------- */
+.cena { display: flex; flex-direction: column; justify-content: space-between; }
+.cena.com-fundo::before { background: linear-gradient(180deg, rgba(10,10,10,.55) 0%, rgba(10,10,10,.08) 26%, rgba(10,10,10,.08) 48%, rgba(10,10,10,.9) 100%); }
+.cena-base { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; align-items: end; }
+.cena-base .l { font-size: 60px; max-width: 15ch; }
+.cena-base .lead { border-top: 1px solid rgba(255,255,255,.45); padding-top: 14px; font-size: 18px; color: #e4e4e4; }
 
 /* ---------- a grande ideia ---------- */
 #ideia { display: flex; flex-direction: column; }
