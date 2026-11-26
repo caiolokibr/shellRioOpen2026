@@ -252,7 +252,10 @@ function monta3D() {
 
   const controles = new OrbitControls(camera, $('#toque'));
   Object.assign(controles, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 1.4, maxDistance: 24, minPolarAngle: 0.25, maxPolarAngle: 1.52, minAzimuthAngle: -1.7, maxAzimuthAngle: 1.7, zoomSpeed: 0.8, rotateSpeed: 0.6, enabled: false });
-  controles.addEventListener('start', () => { voo = null; marcaPonto(null); });
+  // Guia dos controles: na primeira chegada ao visor o estande balança devagar e um quadro mostra os gestos; o primeiro gesto encerra os dois.
+  const guia = $('#guia'); let interagiu = false;
+  const fimDoGuia = () => { if (interagiu) return; interagiu = true; controles.autoRotate = false; guia.classList.remove('visivel'); };
+  controles.addEventListener('start', () => { voo = null; marcaPonto(null); fimDoGuia(); });
   controles.addEventListener('change', () => { precisa = 2; });
   deck.addEventListener('scroll', () => { precisa = 2; }, { passive: true });
 
@@ -368,6 +371,7 @@ function monta3D() {
   let voo = null;
   let pendente = null;
   foca = id => {
+    fimDoGuia();
     if (!noVisor) { pendente = id; marcaPonto(id); return; }
     const a = dadosArea(id), c = a.cam;
     voo = { t0: performance.now(), dur: calmo ? 1 : 1900, dePos: camera.position.clone(), deAlvo: controles.target.clone(), deFov: camera.fov, pos: v3(c.pos), alvo: v3(c.alvo), fov: fovPara(c) };
@@ -451,11 +455,13 @@ function monta3D() {
       noVisor = true; pv = p; vel = 0; if (camera.view) camera.clearViewOffset(); if (!visor.mexido) visor.fov = fovPara(GERAL.cam);
       controles.target.copy(visor.alvo); camera.position.copy(visor.pos); camera.fov = visor.fov; camera.updateProjectionMatrix(); controles.enabled = true;
       if (pendente) { const id = pendente; pendente = null; foca(id); } else if (!pontoAtual) marcaPonto('geral');
+      if (!interagiu) { guia.classList.add('visivel'); controles.autoRotate = !calmo; controles.autoRotateSpeed = 1.3; }
     }
-    if (!chegou && noVisor) { noVisor = false; controles.enabled = false; voo = null; visor.pos.copy(camera.position); visor.alvo.copy(controles.target); visor.fov = camera.fov; visor.mexido = true; }
+    if (!chegou && noVisor) { noVisor = false; controles.enabled = false; controles.autoRotate = false; guia.classList.remove('visivel'); voo = null; visor.pos.copy(camera.position); visor.alvo.copy(controles.target); visor.fov = camera.fov; visor.mexido = true; }
     if (noVisor) {
       if (voo) { precisa = 2; const k = meio(clamp((agora - voo.t0) / voo.dur)); camera.position.lerpVectors(voo.dePos, voo.pos, k); controles.target.lerpVectors(voo.deAlvo, voo.alvo, k); camera.fov = voo.deFov + (voo.fov - voo.deFov) * k; camera.updateProjectionMatrix(); if (k >= 1) voo = null; }
-      controles.update();
+      if (controles.autoRotate) { const az = controles.getAzimuthalAngle(); if (az > 0.2) controles.autoRotateSpeed = 1.3; else if (az < -0.2) controles.autoRotateSpeed = -1.3; precisa = 2; }
+      controles.update(dt);
     } else {
       if (pv <= ULT) poseDaConstrucao(t, pose);
       else { poseDaConstrucao(nPassos - 1, pose); const k = meio(clamp(pv - ULT)); pose.pos.lerp(visor.pos, k); pose.alvo.lerp(visor.alvo, k); pose.fov += (visor.fov - pose.fov) * k; pose.dx *= 1 - k; pose.dy *= 1 - k; }

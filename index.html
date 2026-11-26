@@ -100,6 +100,21 @@
       <div><h2>Explore o estande</h2><p id="dica">Arraste para girar, role para aproximar.</p></div>
       <div><span class="troca-rotulo">Jogo central</span><span class="troca" data-troca><button type="button" data-opcao="garra" aria-pressed="true">Garra</button><button type="button" data-opcao="hockey" aria-pressed="false">Air hockey</button></span></div>
     </div>
+    <div id="guia" aria-hidden="true">
+      <div class="guia-item">
+        <svg viewBox="0 0 56 56"><path d="M9 36c7-10 31-10 38 0"/><path d="M9 36l.6-7.4M9 36l7.2-1.4"/><path d="M47 36l-.6-7.4M47 36l-7.2-1.4"/><circle class="g-ponto" cx="28" cy="21" r="5.5"/></svg>
+        <span>Arraste para girar</span>
+      </div>
+      <div class="guia-item">
+        <svg class="so-mouse" viewBox="0 0 56 56"><rect x="18" y="9" width="20" height="34" rx="10"/><path class="g-roda" d="M28 16v7"/><path d="M23 49l5 4 5-4"/></svg>
+        <svg class="so-toque" viewBox="0 0 56 56"><circle class="g-dedo1" cx="21" cy="35" r="5.5"/><circle class="g-dedo2" cx="35" cy="21" r="5.5"/><path d="M9 47l5-5M9 47h6M9 47v-6"/><path d="M47 9l-5 5M47 9h-6M47 9v6"/></svg>
+        <span class="so-mouse">Role para aproximar</span><span class="so-toque">Afaste dois dedos para aproximar</span>
+      </div>
+      <div class="guia-item">
+        <svg viewBox="0 0 56 56"><rect x="9" y="33" width="38" height="15" rx="7.5"/><g class="g-seta"><path d="M28 6v17"/><path d="M21.5 17l6.5 6.5 6.5-6.5"/></g></svg>
+        <span>Escolha uma área para chegar perto</span>
+      </div>
+    </div>
     <aside id="nota" aria-live="polite"></aside>
     <div class="pontos" id="pontos"></div>
   </section>
