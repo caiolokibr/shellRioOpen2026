@@ -1,0 +1,13 @@
+{
+  "name": "shell-rio-open-2027-apresentacao",
+  "private": true,
+  "scripts": { "build": "./build.sh" },
+  "dependencies": {
+    "three": "0.170.0",
+    "esbuild": "0.24.0",
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "meshoptimizer": "^0.22.0"
+  }
+}

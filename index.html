@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Shell · Rio Open 2027 · Hastro</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tema-escuro">
+
+<div id="gate">
+  <form class="gate-caixa" id="gate-form" autocomplete="off">
+    <div class="gate-marca">hastro agency</div>
+    <h1 class="gate-titulo">Shell · Rio Open 2027</h1>
+    <p class="gate-texto">Apresentação reservada. Digite a senha que você recebeu da Hastro.</p>
+    <div class="gate-linha">
+      <input id="senha" type="password" placeholder="Senha" aria-label="Senha" autofocus>
+      <button id="entrar" type="submit">Entrar</button>
+    </div>
+    <p id="erro" role="alert"></p>
+  </form>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="revela" aria-hidden="true"></div>
+
+<header class="cromo" id="topo">
+  <div class="marca">hastro agency</div>
+  <div id="secao">Shell · Rio Open 2027</div>
+  <div id="conta">01 / 13</div>
+</header>
+
+<main id="deck" tabindex="-1">
+
+  <section class="painel escuro" id="capa" data-secao="Shell · Rio Open 2027" data-tema="escuro" style="background-image:url(img/render-frontal.jpg)">
+    <p class="rotulo" data-entra>Shell · Rio Open 2027 · Leblon Boulevard</p>
+    <h1 class="xl" data-entra="2">Poder da Parceria é jogar junto</h1>
+    <div class="meta" data-entra="3">
+      <div><span>Projeto</span>Estande de ativação</div>
+      <div><span>Área</span>75 m² · 15 × 5 m</div>
+      <div><span>Documento</span>Proposta criativa</div>
+      <div><span>Data</span>Dezembro de 2026</div>
+    </div>
+  </section>
+
+  <section class="painel claro" id="conceito" data-secao="Conceito" data-tema="claro">
+    <div>
+      <p class="rotulo" data-entra>Conceito</p>
+      <h2 class="l" data-entra="2">Todo jogo se joga <span class="acento">em dupla.</span></h2>
+    </div>
+    <p class="lead" data-entra="3">A tecnologia também afasta. No estande ela foi escolhida para aproximar: cada jogo pede duas pessoas, lado a lado.</p>
+    <div class="tres" data-entra="3">
+      <article><h3>Fliperama</h3><p class="corpo">Pinball, arcade, skee-ball e neon. O repertório dos anos 80 e 90, redesenhado nas cores da Shell.</p></article>
+      <article><h3>Tênis</h3><p class="corpo">Quadra marcada no piso, rede do chão ao teto, raquetes na parede e cerca de 4.200 bolas formando o fundo.</p></article>
+      <article><h3>Shell</h3><p class="corpo">Amarelo e vermelho, globos de concha sobre os fliperamas e as molduras das capas do Shell responde.</p></article>
+    </div>
+  </section>
+
+  <section class="painel claro" id="planta" data-secao="Planta" data-tema="claro">
+    <header>
+      <div>
+        <p class="rotulo" data-entra>Planta</p>
+        <h2 class="l" data-entra="2">15 metros de frente para o corredor</h2>
+      </div>
+      <div data-entra="3"><span class="troca-rotulo">Jogo central</span><span class="troca" data-troca><button type="button" data-opcao="garra" aria-pressed="true">Garra</button><button type="button" data-opcao="hockey" aria-pressed="false">Air hockey</button></span></div>
+    </header>
+    <div class="planta-palco" data-entra="2"><svg id="svg-planta" role="img" aria-label="Planta do estande com áreas clicáveis"></svg><div class="legenda" id="legenda"></div></div>
+    <aside class="ficha" id="ficha" data-entra="3" aria-live="polite"></aside>
+  </section>
+
+  <section class="painel vazado passo" data-secao="Construção · piso" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>01 de 06</p><h2 class="l" data-entra="2">Piso</h2><p class="lead" data-entra="3">Madeira clara com a quadra desenhada em branco. São 75 m², 15 por 5.</p></div>
+  </section>
+  <section class="painel vazado passo" data-secao="Construção · estrutura" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>02 de 06</p><h2 class="l" data-entra="2">Paredes e testeira</h2><p class="lead" data-entra="3">Fundo e laterais com 3,50 m. A testeira amarela de 80 cm corre os 15 m da frente, apoiada na coluna central.</p></div>
+  </section>
+  <section class="painel vazado passo" data-secao="Construção · cenografia" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>03 de 06</p><h2 class="l" data-entra="2">Cenografia</h2><p class="lead" data-entra="3">A parede de bolas, a parede de TVs, o mural de cortiça e a loja. As pistas do skee-ball sobem em curva até o teto.</p></div>
+  </section>
+  <section class="painel vazado passo" data-secao="Construção · jogos" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>04 de 06</p><h2 class="l" data-entra="2">Os jogos</h2><p class="lead" data-entra="3">Skee-ball e pinball a oeste, fliperamas a leste e um jogo no centro, junto à coluna.</p></div>
+  </section>
+  <section class="painel vazado passo" data-secao="Construção · marca" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>05 de 06</p><h2 class="l" data-entra="2">Marca e neon</h2><p class="lead" data-entra="3">O Pecten na testeira e no balcão, a frase da campanha em neon e as polaroids no mural.</p></div>
+  </section>
+  <section class="painel vazado passo" data-secao="Construção · luz" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>06 de 06</p><h2 class="l" data-entra="2">Luz</h2><p class="lead" data-entra="3">Forro amarelo com spots discretos. O resto do brilho vem dos jogos, das telas e dos letreiros.</p></div>
+  </section>
+  <section class="painel vazado passo" id="passo-final" data-secao="O estande" data-tema="escuro">
+    <div class="cartao"><p class="num" data-entra>Render final</p><h2 class="m" data-entra="2">O estande, visto do corredor</h2></div>
+  </section>
+
+  <section class="painel vazado" id="explorar" data-secao="Explore o estande" data-tema="escuro">
+    <div id="toque" aria-label="Área do 3D: arraste para girar"></div>
+    <div class="visor-topo">
+      <div><h2>Explore o estande</h2><p id="dica">Arraste para girar, role para aproximar.</p></div>
+      <div><span class="troca-rotulo">Jogo central</span><span class="troca" data-troca><button type="button" data-opcao="garra" aria-pressed="true">Garra</button><button type="button" data-opcao="hockey" aria-pressed="false">Air hockey</button></span></div>
+    </div>
+    <aside id="nota" aria-live="polite"></aside>
+    <div class="pontos" id="pontos"></div>
+  </section>
+
+  <section class="painel claro" id="renders" data-secao="Renders" data-tema="claro">
+    <div><p class="rotulo" data-entra>Renders</p><h2 class="l" data-entra="2">Área por área</h2></div>
+    <div class="grade" id="grade" data-entra="3"></div>
+  </section>
+
+  <section class="painel escuro" id="fecho" data-secao="Contato" data-tema="escuro">
+    <div><p class="rotulo" data-entra>Hastro Agency</p><h2 class="xl" data-entra="2">Vamos continuar juntos.</h2></div>
+    <div class="contatos" data-entra="3">
+      <div><span>Direção criativa</span>Caio Amaro<br><a href="mailto:caio@hastroagency.com">caio@hastroagency.com</a></div>
+      <div><span>Operações</span>Jana Linhares<br><a href="mailto:jana@hastroagency.com">jana@hastroagency.com</a></div>
+      <div><span>Escritório</span>Rua General Góes Monteiro, 8 · Botafogo<br>Rio de Janeiro · www.hastroagency.com</div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="cromo" id="base" aria-label="Navegação da apresentação">
+  <div id="trilha"></div>
+  <div class="setas">
+    <button class="seta" id="antes" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <button class="seta" id="depois" type="button" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+  </div>
+</nav>
+
+<figure id="luz" aria-hidden="true"><button type="button" id="luz-fechar">Fechar</button><div><img alt=""><figcaption></figcaption></div></figure>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
