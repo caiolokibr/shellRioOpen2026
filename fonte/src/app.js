@@ -17,6 +17,12 @@ const saida = t => 1 - Math.pow(1 - t, 3);
 const meio = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ------------------------------------------------------------------ palco 16:9 */
+// A apresentação inteira é desenhada em 1440 × 810 e escalada para caber na janela, com faixas pretas no que sobrar.
+const palco = $('#palco'), LW = 1440, LH = 810; let escala = 1;
+function ajustaPalco() { escala = Math.min(innerWidth / LW, innerHeight / LH); palco.style.setProperty('--s', escala.toFixed(5)); }
+ajustaPalco(); addEventListener('resize', ajustaPalco);
+
 /* ------------------------------------------------------------------ senha */
 function sha256(texto) {
   const K = []; let n = 2, i = 0;
@@ -114,10 +120,17 @@ function vaiPara(i) {
   };
   requestAnimationFrame(passo);
 }
+const video = $('#capa-video');
+function tocaCapa() {
+  if (!video) return;
+  if (calmo) { const fim = () => { video.currentTime = Math.max(0, video.duration - 0.05); }; if (video.readyState >= 1) fim(); else video.addEventListener('loadedmetadata', fim, { once: true }); return; }
+  try { video.currentTime = 0; const r = video.play(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* fica no pôster */ }
+}
 function aoRolar() {
   estado.p = deck.scrollLeft / Math.max(1, deck.clientWidth);
   const i = clamp(Math.round(estado.p), 0, N - 1);
   if (i !== estado.atual || !paineis[i].classList.contains('visto')) {
+    if (i === 0 && estado.atual !== 0) tocaCapa();
     estado.atual = i; const p = paineis[i]; p.classList.add('visto');
     document.body.classList.toggle('tema-escuro', p.dataset.tema === 'escuro');
     $('#secao').textContent = p.dataset.secao;
@@ -204,8 +217,8 @@ function monta3D() {
   const canvas = $('#gl'), revela = $('#revela');
   revela.style.backgroundImage = 'url(img/render-frontal.jpg)';
   const aviso = document.createElement('div'); aviso.textContent = 'Carregando o 3D';
-  aviso.style.cssText = 'position:fixed;z-index:3;left:var(--m);top:calc(var(--chrome) + 14px);font-size:12.5px;color:#b4b4b4;pointer-events:none;opacity:0;transition:opacity .4s';
-  document.body.appendChild(aviso);
+  aviso.style.cssText = 'position:absolute;z-index:3;left:var(--m);top:calc(var(--chrome) + 14px);font-size:12.5px;color:#b4b4b4;pointer-events:none;opacity:0;transition:opacity .4s';
+  palco.appendChild(aviso);
 
   const pedido = new URLSearchParams(location.search).get('q');
   let q = pedido !== null ? clamp(parseInt(pedido, 10) || 0, 0, 2) : 2, precisa = 3;   // q: 2 completo, 1 sem sombra, 0 sem brilho
@@ -225,9 +238,9 @@ function monta3D() {
 
   let composer, bloom;
   const tamanho = () => {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, q === 0 ? 1 : q === 1 ? 1.25 : w < 820 ? 1.5 : 2);
+    const w = Math.max(2, Math.round(LW * escala)), h = Math.max(2, Math.round(LH * escala)), dpr = Math.min(devicePixelRatio || 1, q === 0 ? 1 : q === 1 ? 1.25 : innerWidth < 820 ? 1.5 : 2);
     sol.castShadow = q === 2; precisa = 3;
-    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = LW / LH; camera.updateProjectionMatrix();
     const alvo = new THREE.WebGLRenderTarget(w * dpr, h * dpr, { type: THREE.HalfFloatType, samples: q === 2 ? 4 : 0 });
     if (composer) composer.dispose();
     composer = new EffectComposer(renderer, alvo); composer.setPixelRatio(1); composer.setSize(w * dpr, h * dpr);
@@ -244,7 +257,18 @@ function monta3D() {
   deck.addEventListener('scroll', () => { precisa = 2; }, { passive: true });
 
   /* --- peças por fase --- */
-  const pecas = [], emissivos = []; let forro = [], pronto = false, sombra = true;
+  const pecas = [], emissivos = []; let forro = [], pronto = false, sombra = true, aquecer = false;
+  const JANELA = 0.6;                                              // fração do passo que cada peça leva para entrar
+  // Transparência só durante a entrada: cada peça ganha cópias translúcidas dos seus materiais e devolve os originais ao terminar.
+  function esmaece(pc, alfa) {
+    if (!pc.malhas) { pc.malhas = []; pc.copias = new Map(); pc.g.traverse(o => { if (o.isMesh) pc.malhas.push({ o, orig: o.material, sombra: o.castShadow }); }); pc.cheio = true; }
+    const cheio = alfa > 0.997; if (cheio && pc.cheio) return; pc.cheio = cheio;
+    const copia = m => { let c = pc.copias.get(m); if (!c) { c = m.clone(); c.transparent = true; pc.copias.set(m, c); } c.opacity = m.opacity * alfa; if (c.emissive) c.emissiveIntensity = m.emissiveIntensity; return c; };
+    for (const m of pc.malhas) {
+      if (cheio) { m.o.material = m.orig; m.o.castShadow = m.sombra; }
+      else { m.o.material = Array.isArray(m.orig) ? m.orig.map(copia) : copia(m.orig); m.o.castShadow = m.sombra && alfa > 0.6; }
+    }
+  }
   const faseDe = nome => { for (const [pre, f, modo] of FASES) if (nome.startsWith(pre)) return [f, modo]; return [3, 'surge']; };
   function recebe(gltf) {
     const raiz = gltf.scene; raiz.updateMatrixWorld(true);
@@ -274,8 +298,8 @@ function monta3D() {
       pecas.push(peca);
       if (nome.startsWith('V2_Teto') || nome.startsWith('V2_Luminarias')) forro.push(peca);
     });
-    for (let f = 0; f <= 5; f++) { const grupo = pecas.filter(p => p.fase === f).sort((a, b) => a.x - b.x); grupo.forEach((p, i) => { p.atraso = grupo.length > 1 ? (i / (grupo.length - 1)) * 0.45 : 0; }); }
-    pronto = true; aviso.style.opacity = 0; renderer.shadowMap.needsUpdate = true; precisa = 3;
+    for (let f = 0; f <= 5; f++) { const grupo = pecas.filter(p => p.fase === f).sort((a, b) => a.x - b.x); grupo.forEach((p, i) => { p.atraso = grupo.length > 1 ? (i / (grupo.length - 1)) * (1 - JANELA) : 0; }); }
+    pronto = true; aquecer = true; aviso.style.opacity = 0; renderer.shadowMap.needsUpdate = true; precisa = 3;
   }
   function texturaMadeira() {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
@@ -311,16 +335,22 @@ function monta3D() {
     if (q.render) { const h = 2 * Math.atan(18 / 16); return asp >= 16 / 9 ? grau(2 * Math.atan(Math.tan(h / 2) / asp)) : q.fov; }
     return asp < 1.5 ? Math.min(100, grau(2 * Math.atan(Math.tan(rad(q.fov) / 2) * 1.5 / asp))) : q.fov;
   };
+  // A câmera percorre uma curva que passa por todos os quadros (Catmull-Rom), sem quebrar a direção em cada um.
+  const cr = (a, b, c, d, k) => 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - 3 * c + d - a) * k * k * k);
+  const QP = QUADROS.map(q => v3(q.pos)), QA = QUADROS.map(q => v3(q.alvo)), NQ = QUADROS.length - 1;
+  const curva = (l, i, k, out) => { const a = l[Math.max(0, i - 1)], b = l[i], c = l[Math.min(NQ, i + 1)], d = l[Math.min(NQ, i + 2)]; out.set(cr(a.x, b.x, c.x, d.x, k), cr(a.y, b.y, c.y, d.y, k), cr(a.z, b.z, c.z, d.z, k)); };
   function poseDaConstrucao(t, alvoPose) {
-    const a = QUADROS[clamp(Math.floor(t), 0, QUADROS.length - 1)], b = QUADROS[clamp(Math.floor(t) + 1, 0, QUADROS.length - 1)], k = meio(clamp(t - Math.floor(t)));
-    alvoPose.pos.lerpVectors(v3(a.pos), v3(b.pos), k); alvoPose.alvo.lerpVectors(v3(a.alvo), v3(b.alvo), k); alvoPose.fov = fovPara(a) + (fovPara(b) - fovPara(a)) * k;
+    const i = clamp(Math.floor(t), 0, NQ), a = QUADROS[i], b = QUADROS[Math.min(NQ, i + 1)], k = clamp(t - i);
+    curva(QP, i, k, alvoPose.pos); curva(QA, i, k, alvoPose.alvo); alvoPose.fov = fovPara(a) + (fovPara(b) - fovPara(a)) * suave(k);
     const largo = camera.aspect > 1.2, ax = a.render ? 0 : largo ? 0.05 : 0, bx = b.render ? 0 : largo ? 0.05 : 0, ay = a.render ? 0 : largo ? 0.11 : 0.16, by = b.render ? 0 : largo ? 0.11 : 0.16;
     alvoPose.dx = ax + (bx - ax) * k; alvoPose.dy = ay + (by - ay) * k;
   }
   let voo = null;
+  let pendente = null;
   foca = id => {
+    if (!noVisor) { pendente = id; marcaPonto(id); return; }
     const a = dadosArea(id), c = a.cam;
-    voo = { t0: performance.now(), dur: calmo ? 1 : 1400, dePos: camera.position.clone(), deAlvo: controles.target.clone(), deFov: camera.fov, pos: v3(c.pos), alvo: v3(c.alvo), fov: fovPara(c) };
+    voo = { t0: performance.now(), dur: calmo ? 1 : 1900, dePos: camera.position.clone(), deAlvo: controles.target.clone(), deFov: camera.fov, pos: v3(c.pos), alvo: v3(c.alvo), fov: fovPara(c) };
     marcaPonto(id); precisa = 2;
   };
   const nota = $('#nota'), pontos = $('#pontos'); let pontoAtual = null;
@@ -333,59 +363,97 @@ function monta3D() {
   ouvintes.push(() => { sombra = true; precisa = 3; if (pontoAtual === 'centro') marcaPonto('centro'); });
 
   /* --- quadro a quadro --- */
-  const B0 = iPrimeiroPasso, V = iVisor; let noVisor = false, lentos = 0, antes = 0;
+  const B0 = iPrimeiroPasso, V = iVisor, ULT = B0 + nPassos - 1, TEMPO = 0.85;
+  let noVisor = false, lentos = 0, antes = 0, pv = null, vel = 0, tAnt = 0;
+  const dentro = x => x > B0 - 0.999 && x < V + 0.999;
+  // O 3D segue a posição do trilho com amortecimento crítico: acelera e freia sem tranco e aceita mudança de destino no meio do caminho.
+  function amortece(alvo, dt) {
+    const om = 2 / TEMPO, x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), d = pv - alvo, tmp = (vel + om * d) * dt;
+    vel = (vel - om * tmp) * ex; let s = alvo + (d + tmp) * ex;
+    if ((alvo - pv > 0) === (s > alvo)) { s = alvo; vel = 0; }
+    pv = s;
+  }
+  const desenha = () => { if (q === 0) renderer.render(cena, camera); else composer.render(); };
   function quadro(agora) {
     requestAnimationFrame(quadro);
-    const p = estado.p, ativo = p > B0 - 0.999 && p < V + 0.999;
+    const p = estado.p, ativo = dentro(p);
     canvas.style.visibility = ativo ? 'visible' : 'hidden';
+    const dt = Math.min(0.05, tAnt ? (agora - tAnt) / 1000 : 0.016); tAnt = agora;
+    if (!ativo || pv === null || calmo) { pv = p; vel = 0; }
     if (!ativo) return;
     if (!pronto && !carrega.feito) { carrega.feito = true; carrega(); }
-    const t = clamp(p - B0, 0, nPassos - 1);
+    if (pv !== p) {
+      if (Math.abs(p - pv) < 0.0004 && Math.abs(vel) < 0.002 && !estado.animando) { pv = p; vel = 0; } else amortece(p, dt);
+      precisa = 2;
+    }
+    const t = clamp(pv - B0, 0, nPassos - 1);
     // fases
     if (pronto) {
+      if (aquecer) {                                               // compila os materiais translúcidos antes da primeira entrada, para não engasgar
+        aquecer = false; const gp = camera.position.clone(), gq = camera.quaternion.clone();
+        camera.position.set(...GERAL.cam.pos); camera.lookAt(v3(GERAL.cam.alvo)); camera.updateMatrixWorld();
+        for (const pc of pecas) if (pc.modo === 'surge' || pc.modo === 'desce') { pc.g.visible = true; pc.g.scale.setScalar(1); pc.g.position.y = pc.y; esmaece(pc, 0.5); }
+        desenha();
+        for (const pc of pecas) { if (pc.malhas) esmaece(pc, 1); pc.e = -1; }
+        camera.position.copy(gp); camera.quaternion.copy(gq); camera.updateMatrixWorld();
+      }
       let mudou = false;
       for (const pc of pecas) {
-        let a = pc.fase === 0 ? 1 : suave(clamp(p - (B0 + pc.fase - 1)));
-        if (p >= B0 + nPassos - 1) a = 1;
-        let e = pc.modo === 'fixo' ? 1 : saida(clamp((a - pc.atraso) / 0.55));
-        if (pc.nome.startsWith('V2_Garra') && estado.opcao !== 'garra') e = 0;
-        if (pc.nome.startsWith('V2_Air_hockey') && estado.opcao !== 'hockey') e = 0;
-        if (forro.includes(pc) && camera.position.y > 3.42) e = 0;
-        if (Math.abs(e - pc.e) < 1e-4) continue; pc.e = e; mudou = true; precisa = 2;
-        pc.g.visible = e > 0.002;
+        const a = pc.fase === 0 ? 1 : clamp(pv - (B0 + pc.fase - 1));
+        const lin = pc.modo === 'fixo' ? 1 : clamp((a - pc.atraso) / JANELA), e = saida(lin), some = pc.modo === 'surge' || pc.modo === 'desce';
+        const oculta = (pc.nome.startsWith('V2_Garra') && estado.opcao !== 'garra') || (pc.nome.startsWith('V2_Air_hockey') && estado.opcao !== 'hockey') || (forro.includes(pc) && camera.position.y > 3.42);
+        const alvoK = oculta ? 0 : 1;
+        if (pc.k === undefined || calmo) pc.k = alvoK; else if (pc.k !== alvoK) pc.k = clamp(pc.k + Math.sign(alvoK - pc.k) * dt / 0.5);
+        const alfa = (some ? suave(clamp(lin / 0.55)) : 1) * suave(pc.k);
+        if (Math.abs(e - pc.e) < 1e-4 && Math.abs(alfa - pc.alfa) < 1e-3) continue;
+        pc.e = e; pc.alfa = alfa; mudou = true; precisa = 2;
+        pc.g.visible = e > 0.002 && alfa > 0.004;
+        if (!pc.g.visible) continue;
+        if (alfa < 0.997 || pc.cheio === false) esmaece(pc, alfa);
         if (pc.modo === 'sobe') { pc.g.scale.set(1, Math.max(e, 0.0001), 1); pc.g.position.y = pc.y - (1 - e) * pc.alt / 2; }
-        else if (pc.modo === 'desce') { pc.g.position.y = pc.y + (1 - e) * 1.6; pc.g.scale.setScalar(1); }
-        else if (pc.modo === 'surge') { pc.g.scale.setScalar(0.55 + 0.45 * e); pc.g.position.y = pc.y - (1 - e) * 0.25; }
+        else if (pc.modo === 'desce') { pc.g.position.y = pc.y + (1 - e) * 1.1; }
+        else if (pc.modo === 'surge') { pc.g.scale.setScalar(0.94 + 0.06 * e); pc.g.position.y = pc.y - (1 - e) * 0.16; }
       }
       if (mudou || sombra) { renderer.shadowMap.needsUpdate = true; sombra = false; }
     }
     // noite: sobe na chegada ao passo "luz"
-    const n = suave(clamp(p - (B0 + 4)));
+    const n = suave(clamp(pv - (B0 + 4)));
     hemi.intensity = 0.62 - 0.3 * n; sol.intensity = 1.55 - 0.95 * n; cena.environmentIntensity = 0.5 - 0.3 * n;
     internas.forEach(l => { l.intensity = 9 * n; });
     for (const m of emissivos) m.emissiveIntensity = Math.min(m.userData.base, 3.2) * (0.3 + 0.55 * n);
     bloom.strength = 0.03 + 0.3 * n; renderer.toneMappingExposure = 1.0;
-    // revelação do render
-    const sobe = suave(clamp((p - (B0 + nPassos - 1.5)) / 0.45)), some = 1 - suave(clamp((p - (B0 + nPassos - 1)) / 0.5));
+    // revelação do render: só depois que a câmera já quase parou no enquadramento final
+    const sobe = suave(clamp((pv - (ULT - 0.2)) / 0.185)), some = 1 - suave(clamp((pv - ULT) / 0.14));   // sai antes de a câmera se afastar, para não dobrar a imagem
     revela.style.opacity = (sobe * some).toFixed(3);
     // câmera
-    const estavel = Math.abs(p - V) < 0.015 && !estado.animando;
-    if (estavel && !noVisor) { noVisor = true; if (camera.view) camera.clearViewOffset(); if (!visor.mexido) visor.fov = fovPara(GERAL.cam); controles.target.copy(visor.alvo); camera.position.copy(visor.pos); camera.fov = visor.fov; camera.updateProjectionMatrix(); controles.enabled = true; if (!pontoAtual) marcaPonto('geral'); }
-    if (!estavel && noVisor) { noVisor = false; controles.enabled = false; voo = null; visor.pos.copy(camera.position); visor.alvo.copy(controles.target); visor.fov = camera.fov; visor.mexido = true; }
+    const chegou = Math.abs(p - V) < 0.015 && !estado.animando && pv > V - 0.02;
+    if (chegou && !noVisor) {
+      noVisor = true; pv = p; vel = 0; if (camera.view) camera.clearViewOffset(); if (!visor.mexido) visor.fov = fovPara(GERAL.cam);
+      controles.target.copy(visor.alvo); camera.position.copy(visor.pos); camera.fov = visor.fov; camera.updateProjectionMatrix(); controles.enabled = true;
+      if (pendente) { const id = pendente; pendente = null; foca(id); } else if (!pontoAtual) marcaPonto('geral');
+    }
+    if (!chegou && noVisor) { noVisor = false; controles.enabled = false; voo = null; visor.pos.copy(camera.position); visor.alvo.copy(controles.target); visor.fov = camera.fov; visor.mexido = true; }
     if (noVisor) {
       if (voo) { precisa = 2; const k = meio(clamp((agora - voo.t0) / voo.dur)); camera.position.lerpVectors(voo.dePos, voo.pos, k); controles.target.lerpVectors(voo.deAlvo, voo.alvo, k); camera.fov = voo.deFov + (voo.fov - voo.deFov) * k; camera.updateProjectionMatrix(); if (k >= 1) voo = null; }
       controles.update();
     } else {
-      if (p <= B0 + nPassos - 1) poseDaConstrucao(t, pose);
-      else { poseDaConstrucao(nPassos - 1, pose); const k = meio(clamp(p - (B0 + nPassos - 1))); pose.pos.lerp(visor.pos, k); pose.alvo.lerp(visor.alvo, k); pose.fov += (visor.fov - pose.fov) * k; pose.dx *= 1 - k; pose.dy *= 1 - k; }
+      if (pv <= ULT) poseDaConstrucao(t, pose);
+      else { poseDaConstrucao(nPassos - 1, pose); const k = meio(clamp(pv - ULT)); pose.pos.lerp(visor.pos, k); pose.alvo.lerp(visor.alvo, k); pose.fov += (visor.fov - pose.fov) * k; pose.dx *= 1 - k; pose.dy *= 1 - k; }
+      // respiro: a câmera nunca fica parada durante a construção; some ao chegar no enquadramento do render
+      const peso = calmo || !pronto ? 0 : 1 - clamp(pv - (ULT - 1));
+      if (peso > 0.001) {
+        const ang = 0.02 * Math.sin(agora / 4400) * peso, dx = pose.pos.x - pose.alvo.x, dz = pose.pos.z - pose.alvo.z, c = Math.cos(ang), s = Math.sin(ang);
+        pose.pos.x = pose.alvo.x + dx * c - dz * s; pose.pos.z = pose.alvo.z + dx * s + dz * c; pose.pos.y += 0.05 * Math.sin(agora / 6300) * peso;
+        precisa = Math.max(precisa, 1);
+      }
       camera.position.copy(pose.pos); camera.lookAt(pose.alvo); camera.fov = pose.fov;
-      if (pose.dx > 0.001 || pose.dy > 0.001) camera.setViewOffset(innerWidth, innerHeight, -pose.dx * innerWidth, pose.dy * innerHeight, innerWidth, innerHeight); else if (camera.view) camera.clearViewOffset();
+      if (pose.dx > 0.001 || pose.dy > 0.001) camera.setViewOffset(LW, LH, -pose.dx * LW, pose.dy * LH, LW, LH); else if (camera.view) camera.clearViewOffset();
       camera.updateProjectionMatrix();
     }
     if (estado.animando) precisa = 2;
     if (precisa <= 0) { antes = 0; return; }
     precisa--;
-    if (q === 0) renderer.render(cena, camera); else composer.render();
+    desenha();
     // aparelho lento: baixa a qualidade sozinho
     if (pedido === null && pronto && q > 0) {
       if (antes && agora - antes > 60) lentos++; else if (antes) lentos = Math.max(0, lentos - 1);
@@ -399,7 +467,7 @@ function monta3D() {
 /* ------------------------------------------------------------------ início */
 function inicia() {
   $$('[data-troca] button').forEach(b => b.addEventListener('click', () => defineOpcao(b.dataset.opcao)));
-  montaTrilho(); montaPlanta(); montaRenders();
+  montaTrilho(); montaPlanta(); montaRenders(); tocaCapa();
   try { monta3D(); } catch (e) { console.error(e); }
 }
 portao(inicia);

@@ -23,6 +23,7 @@
   </form>
 </div>
 
+<div id="palco">
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="revela" aria-hidden="true"></div>
 
@@ -34,7 +35,8 @@
 
 <main id="deck" tabindex="-1">
 
-  <section class="painel escuro" id="capa" data-secao="Shell · Rio Open 2027" data-tema="escuro" style="background-image:url(img/render-frontal.jpg)">
+  <section class="painel escuro" id="capa" data-secao="Shell · Rio Open 2027" data-tema="escuro">
+    <video id="capa-video" src="video/capa.mp4" poster="img/capa-poster.jpg" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
     <p class="rotulo" data-entra>Shell · Rio Open 2027 · Leblon Boulevard</p>
     <h1 class="xl" data-entra="2">Poder da Parceria é jogar junto</h1>
     <div class="meta" data-entra="3">
@@ -127,6 +129,10 @@
 </nav>
 
 <figure id="luz" aria-hidden="true"><button type="button" id="luz-fechar">Fechar</button><div><img alt=""><figcaption></figcaption></div></figure>
+
+</div>
+
+<p id="gire">Gire o aparelho para ver a apresentação maior.</p>
 
 <script src="js/app.js" defer></script>
 </body>
