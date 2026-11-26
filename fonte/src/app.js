@@ -120,6 +120,15 @@ function vaiPara(i) {
   };
   requestAnimationFrame(passo);
 }
+// números que contam até o valor na primeira vez em que o painel aparece
+function contagem(p) {
+  if (calmo) return;
+  $$('[data-conta]', p).forEach(el => {
+    const fim = +el.dataset.conta, t0 = performance.now() + 450, dur = 1400; el.textContent = '0';
+    const f = a => { const t = clamp((a - t0) / dur); el.textContent = String(Math.round(fim * saida(t))); if (t < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+}
 const video = $('#capa-video');
 function tocaCapa() {
   if (!video) return;
@@ -131,7 +140,7 @@ function aoRolar() {
   const i = clamp(Math.round(estado.p), 0, N - 1);
   if (i !== estado.atual || !paineis[i].classList.contains('visto')) {
     if (i === 0 && estado.atual !== 0) tocaCapa();
-    estado.atual = i; const p = paineis[i]; p.classList.add('visto');
+    estado.atual = i; const p = paineis[i]; if (!p.classList.contains('visto')) contagem(p); p.classList.add('visto');
     document.body.classList.toggle('tema-escuro', p.dataset.tema === 'escuro');
     $('#secao').textContent = p.dataset.secao;
     $('#conta').textContent = `${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;

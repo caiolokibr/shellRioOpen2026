@@ -115,11 +115,72 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .meta div { font-size: 13.5px; line-height: 1.4; }
 .meta span { display: block; opacity: .62; font-size: 12.5px; margin-bottom: 2px; }
 
+/* ---------- painéis com imagem de fundo ---------- */
+.com-fundo > .fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.com-fundo::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgba(10,10,10,.6) 0%, rgba(10,10,10,.22) 34%, rgba(10,10,10,.36) 60%, rgba(10,10,10,.88) 100%), rgba(10,10,10,var(--veu, 0)); }
+.com-fundo > :not(.fundo) { position: relative; z-index: 2; }
+
+/* ---------- abertura de ato ---------- */
+.abertura { display: flex; flex-direction: column; justify-content: space-between; }
+.abertura-base { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 64px; align-items: end; }
+.abertura .xl { font-size: 116px; line-height: .94; }
+.capitulos { list-style: none; border-top: 1px solid rgba(255,255,255,.45); }
+.capitulos li { display: flex; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.2); font-size: 17px; }
+.capitulos span { flex: none; width: 22px; font-size: 12.5px; opacity: .62; font-variant-numeric: tabular-nums; }
+#ato-2 { --veu: .5; }
+
+/* ---------- o pedido ---------- */
+#pedido { display: flex; flex-direction: column; }
+.pedido-grade { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; align-items: end; }
+.quatro { list-style: none; margin-top: 8px; }
+.quatro li { display: flex; align-items: baseline; gap: 18px; font-weight: 300; font-size: 92px; line-height: 1.03; letter-spacing: -.045em; opacity: 0; transform: translateY(22px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.quatro li span { flex: none; width: 22px; font-size: 13px; font-weight: 500; letter-spacing: 0; opacity: .62; font-variant-numeric: tabular-nums; }
+#pedido.visto .quatro li { opacity: 1; transform: none; transition-delay: calc(.5s + var(--i) * .32s); }
+.pedido-lado { display: grid; gap: 22px; }
+.pedido-lado > div { border-top: 1px solid rgba(255,255,255,.45); padding-top: 12px; }
+.pedido-lado span { display: block; font-size: 12.5px; opacity: .62; margin-bottom: 6px; }
+.pedido-lado .lead { font-size: 18px; }
+
+/* ---------- números ---------- */
+#numeros { display: grid; grid-template-rows: auto 1fr; gap: 24px; }
+#numeros .l { margin-top: 12px; }
+.numeros { align-self: end; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+.numeros article { border-top: 1px solid var(--ink); padding-top: 14px; }
+.numero { font-weight: 300; font-size: 40px; line-height: 1; letter-spacing: -.03em; margin-bottom: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.numero b { font-weight: 300; font-size: 96px; letter-spacing: -.05em; }
+.numeros .corpo { color: var(--mute); max-width: 24ch; }
+
+/* ---------- a leitura ---------- */
+#leitura { display: grid; grid-template-rows: auto auto auto; align-content: space-between; gap: 16px; }
+#leitura .l { margin-top: 10px; font-size: 54px; }
+.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.dois img { width: 100%; aspect-ratio: 1344 / 752; object-fit: cover; display: block; margin-bottom: 12px; }
+.dois h3 { font-weight: 400; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 4px; }
+.dois .corpo { color: var(--mute); }
+.leitura-fecho { border-top: 1px solid var(--ink); padding-top: 12px; font-size: 18px; }
+
+/* ---------- a grande ideia ---------- */
+#ideia { display: flex; flex-direction: column; }
+#ideia > .fundo { transform: scale(1.12); transform-origin: 0 50%; }
+#ideia .xl { font-size: 96px; margin-top: 14px; }
+.ideia-base { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.ideia-lado { width: 380px; border-top: 1px solid rgba(255,255,255,.45); padding-top: 14px; display: grid; gap: 10px; }
+.ideia-lado .corpo { color: #d6d6d6; }
+
+/* ---------- manifesto ---------- */
+#manifesto { display: flex; flex-direction: column; }
+.versos { margin: auto 0; display: grid; gap: 12px; max-width: 1000px; }
+.versos p { font-weight: 300; font-size: 40px; line-height: 1.14; letter-spacing: -.03em; opacity: 0; transform: translateY(16px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+#manifesto.visto .versos p { opacity: 1; transform: none; transition-delay: calc(.4s + var(--i) * .9s); }
+
 /* ---------- conceito ---------- */
-#conceito { display: grid; grid-template-rows: auto 1fr auto; gap: 24px; }
-#conceito .l { max-width: 14ch; margin-top: 12px; }
-#conceito .lead { max-width: 46ch; align-self: start; }
-.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; }
+#conceito { display: grid; grid-template-rows: auto 1fr; gap: 24px; }
+#conceito .l { margin-top: 12px; }
+.tres { align-self: end; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; }
+.tres-img { aspect-ratio: 16 / 9; overflow: hidden; margin-bottom: 16px; background: var(--soft); }
+.tres-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tres-img.pecten { background: var(--white); border: 1px solid var(--soft); display: grid; place-items: center; }
+.tres-img.pecten img { width: 190px; height: 190px; object-fit: contain; }
 .tres article { border-top: 1px solid var(--ink); padding-top: 14px; }
 .tres h3 { font-weight: 400; font-size: 24px; letter-spacing: -.015em; margin-bottom: 8px; }
 .tres p { color: var(--mute); max-width: 36ch; }
@@ -239,5 +300,5 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   #guia.visivel svg * { animation: none; }
-  .painel [data-entra] { transition: none; opacity: 1; transform: none; }
+  .painel [data-entra], .quatro li, .versos p { transition: none; opacity: 1; transform: none; }
 }
