@@ -186,9 +186,12 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .tres p { color: var(--mute); max-width: 36ch; }
 
 /* ---------- planta ---------- */
-#planta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); grid-template-rows: auto 1fr; gap: 8px 44px; }
-#planta header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
-#planta .l { margin-top: 10px; }
+#planta, .planta-ig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); grid-template-rows: auto 1fr; gap: 8px 44px; }
+#planta header, .planta-ig header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+#planta .l, .planta-ig .l { margin-top: 10px; }
+.planta-ig .ig-resumo { max-width: 40ch; color: #333; }
+.planta-ig #svg-ig { max-height: 430px; }
+#legenda-ig { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .planta-palco { position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
 .legenda { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; }
 .legenda button { text-align: left; font-size: 13.5px; padding: 9px 0; border-top: 1px solid var(--soft); display: flex; gap: 10px; align-items: baseline; transition: color .25s; }
@@ -196,9 +199,10 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .legenda button:hover, .legenda button[aria-pressed="true"] { color: var(--arena); }
 .legenda button[aria-pressed="true"] span { color: var(--arena); }
 #svg-planta { width: 100%; flex: 0 1 auto; min-height: 0; max-height: 62%; }
-#svg-planta .area { cursor: pointer; transition: fill .25s, opacity .25s; }
-#svg-planta .area:hover, #svg-planta .area.ativa { fill: var(--arena); fill-opacity: .16; stroke: var(--arena); }
-#svg-planta text { font-family: inherit; pointer-events: none; }
+#svg-planta .area, #svg-ig .area { cursor: pointer; transition: fill .25s, opacity .25s; }
+#svg-planta .area:hover, #svg-planta .area.ativa, #svg-ig .area:hover, #svg-ig .area.ativa { fill: var(--arena); fill-opacity: .16; stroke: var(--arena); }
+#svg-planta text, #svg-ig text { font-family: inherit; pointer-events: none; }
+#svg-ig { width: 100%; flex: 0 1 auto; min-height: 0; }
 .ficha { align-self: center; border-top: 1px solid var(--ink); padding-top: 16px; min-height: 250px; }
 .ficha .num { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--arena); font-weight: 500; }
 .ficha h3 { font-weight: 300; font-size: 38px; line-height: 1.05; letter-spacing: -.03em; margin: 8px 0 12px; }
@@ -215,15 +219,16 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 /* ---------- construção ---------- */
 .passo { display: flex; flex-direction: column; justify-content: flex-end; }
 .passo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,10,10,.88) 0%, rgba(10,10,10,.55) 24%, rgba(10,10,10,0) 46%); pointer-events: none; }
+.passo.ig::before { background: linear-gradient(90deg, rgba(10,10,10,.82) 0%, rgba(10,10,10,.5) 26%, rgba(10,10,10,0) 50%); }
 .passo > * { position: relative; }
-#passo-final::before { background: none; }
+#passo-final::before, #ig-final::before { background: none; }
 .passo .cartao { max-width: 520px; padding-bottom: 16px; }
 .passo .num { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .62; }
 .passo h2 { margin: 6px 0 10px; }
 .passo .l { font-size: 54px; }
 .passo p { color: #d0d0d0; max-width: 36ch; }
-#passo-final { justify-content: flex-end; }
-#passo-final h2 { margin: 6px 0 0; }
+#passo-final, #ig-final { justify-content: flex-end; }
+#passo-final h2, #ig-final h2 { margin: 6px 0 0; }
 
 /* ---------- visor ---------- */
 #explorar { padding-top: var(--chrome); padding-bottom: var(--chrome); }

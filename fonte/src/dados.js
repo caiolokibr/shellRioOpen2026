@@ -111,3 +111,61 @@ export const LINHAS = [
   [-2.7, -1.36, 4.3, -1.36], [-2.7, 1.59, 4.3, 1.59], [-0.95, -1.36, -0.95, 1.59], [2.55, -1.36, 2.55, 1.59], [-0.95, 0.12, 2.55, 0.12],
   [-7.2, 0.57, -2.83, 0.57], [-7.2, 2.17, -2.83, 2.17], [-7.2, 0.57, -7.2, 2.17], [-2.83, 0.57, -2.83, 2.17], [-5.25, 0.57, -5.25, 2.17], [-5.25, 1.37, -2.83, 1.37],
 ];
+
+// Instagramável (versão compacta). Coordenadas recentradas no meio da base: x ao longo da frente, z positivo para a frente.
+export const IG = {
+  centro: [19.75, 0.54],
+  caixa: { x: [-1.65, 2.08], y: [0, 4.15], z: [-1.0, 2.0] },
+  itens: [
+    {
+      id: 'quadra', nome: 'Quadra de saibro',
+      texto: 'Base elevada com piso cor de saibro e a marcação de uma quadra em miniatura. É onde a dupla pisa para a foto.',
+      medida: '3,30 × 2,00 m · 8 cm de altura',
+      planta: [-1.649, 1.656, -1.004, 0.996], rotulo: [-1.2, 0.33],
+    },
+    {
+      id: 'portal', nome: 'Portal de rede',
+      texto: 'Uma rede de tênis desmontada em duas peças de moldura e tela metálicas. O arco enquadra quem posa e leva a frase da campanha em neon.',
+      medida: '2,87 m de largura · 2,75 m de altura',
+      planta: [-1.5, -0.86, -0.36, 0.1], rotulo: [-1.18, -0.1],
+    },
+    {
+      id: 'raquete', nome: 'Raquete gigante',
+      texto: 'Raquete de mais de 4 metros, inclinada no momento da batida, com a cabeça no contorno do Pecten. O cabo fica na altura das mãos, para a dupla segurar junta.',
+      medida: '4,14 m de altura · cabeça de 2,38 m',
+      planta: [-0.32, 2.08, -0.34, 0.03], rotulo: [0.13, -0.15],
+    },
+    {
+      id: 'bola', nome: 'Bola gigante',
+      texto: 'A bola fica presa às cordas, no alto, a mais de 3 metros do piso. É o ponto para onde a foto aponta.',
+      medida: '85 cm de diâmetro',
+      planta: [1.04, 1.89, -0.1, 0.746], rotulo: [1.46, 0.33],
+    },
+    {
+      id: 'rampa', nome: 'Rampa de acesso',
+      texto: 'Entrada pela frente, em rampa, para quem chega de cadeira de rodas ou com carrinho de bebê.',
+      medida: '1,50 × 1,00 m',
+      planta: [-1.55, -0.05, 0.996, 1.996], rotulo: [-0.8, 1.5],
+    },
+  ],
+  // Linhas brancas da quadra (x0, z0, x1, z1)
+  linhas: [
+    [-1.549, -0.904, 1.556, -0.904], [-1.549, 0.896, 1.556, 0.896], [-1.549, -0.904, -1.549, 0.896], [1.556, -0.904, 1.556, 0.896],
+    [-1.549, -0.664, 1.556, -0.664], [-1.549, 0.656, 1.556, 0.656], [-0.833, -0.664, -0.833, 0.656], [0.84, -0.664, 0.84, 0.656], [-0.833, -0.004, 0.84, -0.004],
+    [-1.549, -0.004, -1.481, -0.004], [1.488, -0.004, 1.556, -0.004],
+  ],
+  // Câmera da construção. O último quadro é a câmera do render (lente de 32 mm).
+  quadros: [
+    { pos: [0.3, 6.2, 4.6], alvo: [0.05, 0.1, 0.5], fov: 40, caixa: { x: [-1.65, 1.66], y: [0, 0.1], z: [-1.0, 2.0] } },
+    { pos: [-5.0, 3.0, 6.2], alvo: [0.0, 1.3, 0.2], fov: 40, caixa: { x: [-1.65, 1.66], y: [0, 2.8], z: [-1.0, 2.0] } },
+    { pos: [5.0, 2.7, 7.6], alvo: [0.3, 2.0, 0], fov: 42 },
+    { pos: [1.7, 1.9, 8.2], alvo: [0.25, 2.05, 0], fov: 42 },
+    { pos: [-1.0, 1.5, 6.76], alvo: [0.13, 2.065, -0.023], fov: 35.1, render: true, lente: 32 },
+  ],
+  fases: [
+    ['IGc_Base', 0, 'fixo'], ['IGc_Rampa', 0, 'fixo'],
+    ['IGc_Rede_portal', 1, 'sobe'],
+    ['IGc_Raquete', 2, 'sobe'], ['IGc_Bola', 2, 'desce'],
+    ['IGc_Frase', 3, 'surge'], ['IGc_Pecten', 3, 'surge'],
+  ],
+};
