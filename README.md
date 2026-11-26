@@ -1,6 +1,6 @@
 # Shell · Rio Open 2027 · apresentação web
 
-Site estático da proposta da Hastro. A raiz do repositório é o site publicado pelo GitHub Pages.
+Site estático da proposta da Hastro. A raiz do repositório é o site publicado.
 
 ## Estrutura
 - `index.html`, `css/style.css`: estrutura, textos e visual. Editar direto.
@@ -17,10 +17,10 @@ npm install        # uma vez
 ```
 
 ## Publicação
-O GitHub Pages publica o branch `main` a partir da raiz. Cada envio para `main` atualiza o site em cerca de um minuto.
+A Vercel publica o branch `main` a cada envio, em cerca de um minuto, no subdomínio da Hastro. A pasta `fonte/` e este README ficam fora da publicação (`.vercelignore`).
 
 ## Senha
-A senha provisória é `jogarjunto`. A proteção é leve: o repositório e os arquivos são públicos para quem souber o caminho.
+A senha é definida na geração (`./build.sh novasenha`) e não fica registrada neste repositório. A proteção é leve: segura curiosos na página, sem substituir controle de acesso de verdade.
 
 ## Navegação
 Setas na tela, setas do teclado, roda do mouse ou arraste no celular. No painel do 3D, a roda aproxima o modelo.
