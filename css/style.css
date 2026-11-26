@@ -152,12 +152,15 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 
 /* ---------- leitura: tela bipartida ---------- */
 .duplo { display: flex; flex-direction: column; }
-.duplo.com-fundo::before { background: linear-gradient(180deg, rgba(10,10,10,.72) 0%, rgba(10,10,10,.18) 30%, rgba(10,10,10,.1) 48%, rgba(10,10,10,.92) 100%); }
+.duplo.com-fundo::before { background: linear-gradient(180deg, rgba(10,10,10,.72) 0%, rgba(10,10,10,.16) 30%, rgba(10,10,10,.06) 60%, rgba(10,10,10,.55) 100%); }
 .duplo-titulo { text-align: center; font-size: 54px; margin-top: 2px; }
-.duplo-base { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 128px; }
-.duplo-base span { display: block; font-size: 12.5px; opacity: .7; margin-bottom: 8px; }
-.duplo-base h3 { font-weight: 300; font-size: 32px; line-height: 1.1; letter-spacing: -.025em; margin-bottom: 12px; max-width: 17ch; }
-.duplo-base .corpo { max-width: 48ch; color: #e2e2e2; border-top: 1px solid rgba(255,255,255,.45); padding-top: 10px; }
+/* as duas legendas encostam na divisão, uma de cada lado, e deixam os cantos da imagem livres */
+.duplo-base { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; }
+.duplo-base > div { width: 468px; padding: 12px 18px 14px; background: rgba(10,10,10,.66); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.5); }
+.duplo-base > div:first-child { justify-self: end; }
+.duplo-base span { display: block; font-size: 12.5px; opacity: .7; margin-bottom: 6px; }
+.duplo-base h3 { font-weight: 300; font-size: 23px; line-height: 1.14; letter-spacing: -.025em; margin-bottom: 8px; }
+.duplo-base .corpo { font-size: 13.5px; line-height: 1.4; color: #dcdcdc; }
 .ilustra { position: absolute !important; right: var(--m); top: calc(var(--chrome) + 24px); font-size: 12px; opacity: .6; }
 
 /* ---------- a grande ideia ---------- */
