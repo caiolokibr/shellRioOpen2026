@@ -357,3 +357,25 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .nove li { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.16); font-weight: 300; font-size: 30px; letter-spacing: -.025em; }
 .criterios li { grid-template-columns: 360px minmax(0, 1fr); padding: 16px 0; font-size: 17px; }
 .criterios b { font-weight: 400; font-size: 22px; letter-spacing: -.015em; }
+
+/* ---------- jogos, corcovado e brindes ---------- */
+.quatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.quatro figure, .foto { margin: 0; }
+.quatro img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; display: block; background: #1c1c1c; }
+.quatro .tag { display: block; font-size: 12px; opacity: .62; margin-top: 12px; }
+.quatro h3 { font-weight: 400; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; margin: 4px 0 8px; }
+.quatro p { font-size: 14.5px; line-height: 1.45; color: #d0d0d0; }
+.nota-img { font-size: 12.5px; opacity: .62; margin-top: 14px; }
+.cinco.quatro-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cinco.quatro-col h3 { min-height: 0; }
+#corcovado { display: flex; flex-direction: column; justify-content: space-between; }
+#corcovado.com-fundo::before { background: linear-gradient(180deg, rgba(10,10,10,.5) 0%, rgba(10,10,10,.05) 24%, rgba(10,10,10,.1) 46%, rgba(10,10,10,.66) 68%, rgba(10,10,10,.9) 100%); }
+.corc-base { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 64px; align-items: end; }
+.corc-base .xl { font-size: 104px; }
+.foto img { width: 100%; display: block; background: var(--soft); }
+.foto figcaption { font-size: 12.5px; line-height: 1.45; color: var(--mute); margin-top: 10px; }
+.linhas.compacta li { grid-template-columns: 130px minmax(0, 1fr); gap: 18px; font-size: 15px; }
+.brindes { gap: 40px; }
+.brindes img { aspect-ratio: 2 / 1; object-fit: cover; }
+.brindes figcaption { font-size: 15px; line-height: 1.5; color: #333; margin-top: 14px; }
+.brindes figcaption b { display: block; font-weight: 400; font-size: 21px; letter-spacing: -.015em; color: var(--ink); margin-bottom: 6px; }
