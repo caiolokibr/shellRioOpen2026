@@ -85,12 +85,17 @@ export function montaParede(T, def, ajuda) {
   const cores = { amarelo: 0xffc600, branco: 0xf6f3ec, creme: 0xeadcc0, feltro: 0xf0c000 };
   const fosco = (cor, extra = {}) => new T.MeshStandardMaterial({ color: cor, roughness: 0.78, metalness: 0, envMapIntensity: 0.4, ...extra });
   const brilho = (cor, forca) => { const m = new T.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: forca, roughness: 0.4 }); m.userData.base = forca; acende.push(m); return m; };
-  // lâmina de madeira clara para a parede: réguas verticais de 15 cm com veio fino (o piso usa outra textura, em tábuas)
+  // lâmina de madeira clara para a parede: folha contínua, sem réguas nem emendas, com veio fino na horizontal
   const veio = () => {
-    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); let s = 23;
-    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, tons = ['#dcbc8c', '#d6b584', '#e0c193', '#d2b07e', '#dabb8b', '#d8b888', '#e2c498', '#d4b382'];
-    for (let i = 0; i < 8; i++) { x.fillStyle = tons[i]; x.fillRect(i * 64, 0, 64, 512); for (let k = 0; k < 26; k++) { x.strokeStyle = `rgba(110,72,30,${0.03 + rnd() * 0.07})`; x.lineWidth = 0.5 + rnd(); const px = i * 64 + rnd() * 64; x.beginPath(); x.moveTo(px, 0); x.bezierCurveTo(px + rnd() * 6 - 3, 170, px + rnd() * 6 - 3, 340, px + rnd() * 4 - 2, 512); x.stroke(); } x.fillStyle = 'rgba(90,58,24,.16)'; x.fillRect(i * 64, 0, 1, 512); }
-    const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.anisotropy = 8; tx.repeat.set(1 / 1.2, 1 / 1.2); return tx;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); let s = 23;
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    x.fillStyle = '#d9b988'; x.fillRect(0, 0, 1024, 512);
+    for (let k = 0; k < 420; k++) {                                // cada veio atravessa a largura inteira e fecha no mesmo ponto, para a textura repetir sem costura
+      const y = rnd() * 512, amp = 1 + rnd() * 5, f1 = 1 + Math.floor(rnd() * 2), f2 = 2 + Math.floor(rnd() * 3), ph = rnd() * 6.28;
+      x.strokeStyle = rnd() > 0.3 ? `rgba(118,78,34,${0.03 + rnd() * 0.07})` : `rgba(255,238,205,${0.04 + rnd() * 0.07})`; x.lineWidth = 0.5 + rnd() * 1.3;
+      x.beginPath(); for (let px = 0; px <= 1024; px += 16) { const k2 = px / 1024 * 6.2832, yy = y + amp * Math.sin(k2 * f1 + ph) + amp * 0.4 * Math.sin(k2 * f2 + ph * 2); px ? x.lineTo(px, yy) : x.moveTo(px, yy); } x.stroke();
+    }
+    const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.anisotropy = 8; tx.repeat.set(1 / 3.7, 1 / 1.85); return tx;
   };
   const madeira = () => fosco(0xffffff, { map: veio(), roughness: 0.62 });
   const peca = (nome, fase, modo, obj) => { obj.name = nome; pecas.push({ nome, fase, modo, obj }); return obj; };
@@ -128,7 +133,8 @@ export function montaParede(T, def, ajuda) {
     g.add(v, h, faixa, poste(-larg / 2), poste(larg / 2)); return sombra(g);
   };
   // piso do lounge, só para dar chão à parede
-  const piso = new T.Mesh(new T.PlaneGeometry(W + 1.6, 4.2), (() => { const t = ajuda.madeira(); t.repeat.set((W + 1.6) / 3.4, 4.2 / 3.4); return fosco(0xffffff, { map: t, roughness: 0.55 }); })());
+  // piso do lounge na largura exata da parede, que vai de ponta a ponta do espaço
+  const piso = new T.Mesh(new T.PlaneGeometry(W, 4.2), (() => { const t = ajuda.madeira(); t.repeat.set(W / 3.4, 4.2 / 3.4); return fosco(0xffffff, { map: t, roughness: 0.55 }); })());
   piso.rotation.x = -Math.PI / 2; piso.position.set(0, 0.002, 1.5); piso.receiveShadow = true; peca('Piso', 0, 'fixo', piso);
 
   if (def === QUADRA) {
@@ -147,15 +153,22 @@ export function montaParede(T, def, ajuda) {
       peca('Moldura_' + (i + 1), 1, 'surge', chapa(portal(fora[0], fora[1], ab[i]), mat, -i * PASSO));
     }
     // quadra em rampa, com as linhas em perspectiva, e rede baixa
-    const l0 = ab[0][0] / 2, l1 = ab[4][0] / 2, zf = FUNDO + 0.02, rampa = new T.BufferGeometry();
-    rampa.setAttribute('position', new T.Float32BufferAttribute([-l0, 0.004, 0, l0, 0.004, 0, l1, def.rampa, zf, -l1, def.rampa, zf], 3));
-    rampa.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); rampa.setIndex([0, 1, 2, 0, 2, 3]); rampa.computeVertexNormals();
-    const cq = document.createElement('canvas'); cq.width = 1024; cq.height = 512; const q = cq.getContext('2d');
-    q.fillStyle = '#ffc600'; q.fillRect(0, 0, 1024, 512); q.strokeStyle = '#fff'; q.lineWidth = 9;
-    q.beginPath(); for (const fx of [0.1, 0.24, 0.76, 0.9]) { q.moveTo(fx * 1024, 0); q.lineTo(fx * 1024, 512); } q.moveTo(0.24 * 1024, 220); q.lineTo(0.76 * 1024, 220); q.moveTo(512, 220); q.lineTo(512, 512); q.moveTo(0.1 * 1024, 505); q.lineTo(0.9 * 1024, 505); q.stroke();
-    const tq = new T.CanvasTexture(cq); tq.colorSpace = T.SRGBColorSpace; tq.anisotropy = 8;
-    const quadra = new T.Group(); const chao = new T.Mesh(rampa, fosco(0xffffff, { map: tq })); chao.receiveShadow = true; quadra.add(chao);
-    quadra.add(redeDe(ab[4][0], def.rede, FUNDO + 0.06, def.rampa, 0.035)); peca('Quadra_e_rede', 2, 'surge', quadra);
+    // A rampa é um trapézio plano. As linhas são modeladas sobre ele (textura em trapézio distorce): u corre a largura, v vai da frente (0) ao fundo (1).
+    const lf = ab[0][0], lb = ab[4][0], zf = FUNDO + 0.02;
+    const P = (u, v, sobe = 0) => [(u - 0.5) * (lf + (lb - lf) * v), 0.004 + v * def.rampa + sobe, v * zf];
+    const quad = cantos => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(cantos.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); return g; };
+    const quadra = new T.Group(), chao = new T.Mesh(quad([P(0, 0), P(1, 0), P(1, 1), P(0, 1)]), fosco(cores.amarelo)); chao.receiveShadow = true; quadra.add(chao);
+    const branca = fosco(cores.branco, { roughness: 0.6 }), E = 0.004, du = 0.0032, dv = 0.02;
+    const ao_longo = (u, v0, v1) => quadra.add(new T.Mesh(quad([P(u - du, v0, E), P(u + du, v0, E), P(u + du, v1, E), P(u - du, v1, E)]), branca));
+    const atraves = (v, u0, u1, e = dv) => quadra.add(new T.Mesh(quad([P(u0, v - e, E), P(u1, v - e, E), P(u1, v + e, E), P(u0, v + e, E)]), branca));
+    [0.07, 0.93].forEach(u => ao_longo(u, 0.05, 1));                 // laterais de duplas
+    [0.2, 0.8].forEach(u => ao_longo(u, 0.05, 1));                   // laterais de simples
+    atraves(0.07, 0.07 - du, 0.93 + du, 0.028);                      // linha de fundo
+    atraves(0.56, 0.2, 0.8, 0.016);                                  // linha de saque
+    ao_longo(0.5, 0.56, 1);                                          // linha central de saque
+    ao_longo(0.5, 0.07, 0.13);                                       // marca central
+    quadra.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
+    quadra.add(redeDe(lb, def.rede, FUNDO + 0.06, def.rampa, 0.035)); peca('Quadra_e_rede', 2, 'surge', quadra);
     // marca: Pecten, linhas de energia em neon e frase na viga
     const [cx, cy] = centroDoFundo(), zm = FUNDO + 0.04, neon = brilho(0xffffff, 2.6), marca = new T.Group();
     for (const l of linhasEnergia(cx, cy, def.pecten, def.linhas, retanguloDoFundo())) marca.add(tubo(l.pts, zm, def.linhas.raio, l.fechada, neon));
