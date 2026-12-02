@@ -8,6 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { AREAS, GERAL, QUADROS, FASES, RENDERS, LINHAS, IG } from './dados.js';
+import { PAREDES, montaParede } from './paredes.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -75,8 +76,8 @@ function dadosArea(id) {
 
 /* ------------------------------------------------------------------ trilho */
 const deck = $('#deck'); const paineis = $$('.painel'); const N = paineis.length;
-const ehPasso = p => p.classList.contains('passo') && !p.classList.contains('ig');
-const ehPassoIG = p => p.classList.contains('passo') && p.classList.contains('ig');
+const ehPasso = p => p.classList.contains('passo') && !p.classList.contains('ig') && !p.classList.contains('x');
+const ehPassoIG = p => p.classList.contains('passo') && p.classList.contains('ig') && !p.classList.contains('x');
 const iPrimeiroPasso = paineis.findIndex(ehPasso);
 const iVisor = paineis.findIndex(p => p.id === 'explorar');
 const nPassos = paineis.filter(ehPasso).length;
@@ -290,10 +291,10 @@ function monta3D() {
   const chao = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.92, metalness: 0 }));
   chao.rotation.x = -Math.PI / 2; chao.position.y = -0.052; chao.receiveShadow = true; cena.add(chao);
 
-  let composer, bloom, passe, cenaAtual = cena, solI = null;
+  let composer, bloom, passe, cenaAtual = cena, solI = null, extras = [];
   const tamanho = () => {
     const w = Math.max(2, Math.round(LW * escala)), h = Math.max(2, Math.round(LH * escala)), dpr = Math.min(devicePixelRatio || 1, q === 0 ? 1 : q === 1 ? 1.25 : innerWidth < 820 ? 1.5 : 2);
-    sol.castShadow = q === 2; if (solI) solI.castShadow = q === 2; precisa = 3;
+    sol.castShadow = q === 2; if (solI) solI.castShadow = q === 2; extras.forEach(S => { S.sol.castShadow = q === 2; }); precisa = 3;
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = LW / LH; camera.updateProjectionMatrix();
     const alvo = new THREE.WebGLRenderTarget(w * dpr, h * dpr, { type: THREE.HalfFloatType, samples: q === 2 ? 4 : 0 });
     if (composer) composer.dispose();
@@ -489,6 +490,32 @@ function monta3D() {
   }
   const poseDoIG = BI >= 0 ? percurso(IG.quadros, IG.caixa, { topo: 96 / LH, base: 724 / LH, larg: 0.5, cx: 0.4 }) : null;
 
+  /* --- paredes do Corcovado Club: cenas geradas por código, uma por versão --- */
+  extras = PAREDES.map(def => {
+    const meu = p => p.classList.contains('passo') && p.classList.contains(def.classe);
+    const b = paineis.findIndex(meu), n = paineis.filter(meu).length; if (b < 0) return null;
+    const c = new THREE.Scene(); c.background = cena.background; c.fog = new THREE.Fog(0x0a0a0a, 18, 50); c.environment = cena.environment;
+    const hm = new THREE.HemisphereLight(0xffffff, 0xd9cdb8, 1); c.add(hm);
+    const sl = new THREE.DirectionalLight(0xfff4e2, 2); sl.position.set(-7, 6, 6); sl.castShadow = q === 2;
+    sl.shadow.mapSize.set(2048, 2048); Object.assign(sl.shadow.camera, { left: -5, right: 5, top: 5, bottom: -1, near: 1, far: 30 }); sl.shadow.bias = -0.0004; sl.shadow.normalBias = 0.02;
+    c.add(sl); c.add(chao.clone());
+    const luzes = [-2.4, 2.4].map(x => { const l = new THREE.PointLight(0xffe6c4, 0, 9, 1.6); l.position.set(x, 2.6, 2.4); c.add(l); return l; });
+    return { def, b, n, ult: b + n - 1, cena: c, hemi: hm, sol: sl, luzes, pecas: [], acende: [], pronto: false, aquecer: false, sombra: true, pose: percurso(def.quadros, def.caixa) };
+  }).filter(Boolean);
+  function constroi(S) {
+    const ajuda = { madeira: texturaMadeira, textura: url => { const t = new THREE.TextureLoader().load(url, () => { precisa = 3; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; } };
+    const r = montaParede(THREE, S.def, ajuda); S.acende = r.acende;
+    r.pecas.forEach(({ nome, fase, modo, obj }) => {
+      S.cena.add(obj); obj.updateMatrixWorld(true);
+      const cx = new THREE.Box3().setFromObject(obj), centro = cx.getCenter(new THREE.Vector3()), alt = cx.max.y - cx.min.y;
+      const g = new THREE.Group(); g.position.copy(centro); g.name = 'peca:' + nome; S.cena.add(g); g.attach(obj);
+      S.pecas.push({ g, nome, fase, modo, y: centro.y, alt, x: centro.x, atraso: 0, e: -1 });
+    });
+    for (let f = 1; f <= 3; f++) { const grupo = S.pecas.filter(pc => pc.fase === f); grupo.forEach((pc, i) => { pc.atraso = grupo.length > 1 ? (i / (grupo.length - 1)) * (1 - JANELA) : 0; }); }
+    S.pronto = true; S.aquecer = true; S.sombra = true; precisa = 3;
+  }
+  const extraEm = x => { const l = extras.filter(S => x > S.b - 0.999 && x < S.ult + 0.999); return l.length > 1 ? (x < l[0].ult + 0.5 ? l[0] : l[1]) : l[0] || null; };
+
   /* --- quadro a quadro --- */
   const B0 = iPrimeiroPasso, V = iVisor, ULT = B0 + nPassos - 1, TEMPO = 0.85;
   let noVisor = false, lentos = 0, antes = 0, pv = null, vel = 0, tAnt = 0, conjunto = 'estande';
@@ -571,16 +598,36 @@ function monta3D() {
     precisa--;
     desenha();
   }
+  function quadroX(S, agora, dt) {
+    if (!S.pronto) constroi(S);
+    const t = clamp(pv - S.b, 0, S.n - 1);
+    if (S.aquecer) { S.aquecer = false; aquece(S.pecas, S.def.quadros[1].pos, S.def.quadros[1].alvo); }
+    if (anima(S.pecas, S.b, dt) || S.sombra) { renderer.shadowMap.needsUpdate = true; S.sombra = false; }
+    // a luz entre os planos e o neon acendem na chegada ao passo da marca
+    const n = suave(clamp(pv - (S.ult - 2)));
+    S.hemi.intensity = 0.6 - 0.24 * n; S.sol.intensity = 1.7 - 1.15 * n; S.cena.environmentIntensity = 0.5 - 0.25 * n;
+    S.luzes.forEach(l => { l.intensity = 5 * n; });
+    for (const m of S.acende) m.emissiveIntensity = m.userData.base * (0.38 + 0.62 * n);
+    bloom.strength = 0.03 + 0.34 * n; renderer.toneMappingExposure = 1.0;
+    revela.style.opacity = 0;
+    S.pose(t, pose);
+    respira(calmo ? 0 : 1 - clamp(pv - (S.ult - 1)), agora);
+    aplicaPose();
+    if (estado.animando) precisa = 2;
+    if (precisa <= 0) return;
+    precisa--;
+    desenha();
+  }
   function quadro(agora) {
     requestAnimationFrame(quadro);
-    const p = estado.p, noIG = dentroIG(p), ativo = dentro(p) || noIG;
+    const p = estado.p, X = extraEm(p), noIG = !X && dentroIG(p), ativo = dentro(p) || noIG || !!X;
     canvas.style.visibility = ativo ? 'visible' : 'hidden';
     const dt = Math.min(0.05, tAnt ? (agora - tAnt) / 1000 : 0.016); tAnt = agora;
     if (!ativo || pv === null || calmo) { pv = p; vel = 0; }
     if (!ativo) return;
-    const qual = noIG ? 'ig' : 'estande';
+    const qual = X ? X.def.classe : noIG ? 'ig' : 'estande';
     if (qual !== conjunto) {                                         // troca de cena no mesmo canvas
-      conjunto = qual; cenaAtual = noIG ? cenaI : cena; passe.scene = cenaAtual;
+      conjunto = qual; cenaAtual = X ? X.cena : noIG ? cenaI : cena; passe.scene = cenaAtual; if (X) X.sombra = true;
       revela.style.backgroundImage = `url(img/${noIG ? 'ig-final' : 'render-frontal'}.jpg)`;
       if (noVisor) saiDoVisor();
       pv = p; vel = 0; renderer.shadowMap.needsUpdate = true; sombra = true; sombraI = true; precisa = 3;
@@ -589,6 +636,7 @@ function monta3D() {
       if (Math.abs(p - pv) < 0.0004 && Math.abs(vel) < 0.002 && !estado.animando) { pv = p; vel = 0; } else amortece(p, dt);
       precisa = 2;
     }
+    if (X) { quadroX(X, agora, dt); return; }
     if (noIG) { quadroIG(agora, dt); return; }
     if (!pronto && !carrega.feito) { carrega.feito = true; carrega(); }
     const t = clamp(pv - B0, 0, nPassos - 1);

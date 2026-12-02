@@ -379,3 +379,6 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .brindes img { aspect-ratio: 2 / 1; object-fit: cover; }
 .brindes figcaption { font-size: 15px; line-height: 1.5; color: #333; margin-top: 14px; }
 .brindes figcaption b { display: block; font-weight: 400; font-size: 21px; letter-spacing: -.015em; color: var(--ink); margin-bottom: 6px; }
+.final-x { justify-content: flex-end; }
+.final-x::before { background: linear-gradient(0deg, rgba(10,10,10,.7) 0%, rgba(10,10,10,0) 22%); }
+.final-x h2 { margin: 6px 0 0; }
