@@ -11,7 +11,7 @@ const m = (xz, y = 0) => [(xz[0] - OX) * K, y * K, (xz[1] - OZ) * K];   // metro
 const cx = (pts, alt) => ({ x: [Math.min(...pts.map(p => m(p)[0])), Math.max(...pts.map(p => m(p)[0]))], y: [0, alt * K], z: [Math.min(...pts.map(p => m(p)[2])), Math.max(...pts.map(p => m(p)[2]))] });
 // três pontos em estudo para o instagramável (hipóteses da Hastro sobre a planta)
 const PONTOS = [{ k: 'A', at: P(1345, 1185) }, { k: 'B', at: P(1514, 812) }, { k: 'C', at: P(1486, 699) }];
-const LQ = 21.5, CL = 115, CW = 28.5;
+const LQ = 21.5, CL = 115, CW = 28.5, HL = 3.5;   // HL: altura adotada para fundo e laterais do lounge
 
 export const MAPA = {
   classe: 'mp', nome: 'Mapa do complexo', noite: false, nevoa: false, luz: { hemi: 0.95, sol: 1.25, pos: [-9, 15, 8], cam: [-15, 15, 10, -10] },
@@ -78,7 +78,12 @@ export function montaMapa(T, def, ajuda) {
   const gc = noC(base), CH = 6; caixa(gc, 0, 0, CL, CW, 0.05, M.piso); caixa(gc, -11, -6.9, CL, 0, 0.05, M.piso);
   caixa(gc, -11, 0, 0, 9, 4, M.parede, 0, true); caixa(gc, 0, -0.1, CL, 0, CH, M.parede, 0, true); caixa(gc, 0, CW, CL, CW + 0.1, CH, M.parede, 0, true); caixa(gc, CL, 0, CL + 0.1, CW, CH, M.parede, 0, true);
   caixa(gc, -0.15, 9, 0, 22, CH, M.verde);
-  [[2.7, 10.1], [17.5, 38], [38, 46.6], [65.4, 71], [71, 77.2], [77.2, 82.9], [82.9, 90.3]].forEach(l => { caixa(gc, l[0], LQ, l[1], CW, 0.14, M.modelo, 0.05); caixa(gc, l[0], LQ, l[0] + 0.1, CW, 2.4, M.modelo); caixa(gc, l[1] - 0.1, LQ, l[1], CW, 2.4, M.modelo); });
+  // lounges: laterais na altura adotada para a parede de fundo (HL) e frente com entrada central, como no anteprojeto (sem cota: a confirmar com a IMM)
+  [[2.7, 10.1], [17.5, 38], [38, 46.6], [65.4, 71], [71, 77.2], [77.2, 82.9], [82.9, 90.3]].forEach(l => {
+    const t = Math.min(2.3, (l[1] - l[0]) * 0.31);
+    caixa(gc, l[0], LQ, l[1], CW, 0.14, M.modelo, 0.05); caixa(gc, l[0], LQ, l[0] + 0.1, CW, HL, M.modelo); caixa(gc, l[1] - 0.1, LQ, l[1], CW, HL, M.modelo);
+    caixa(gc, l[0], LQ, l[0] + t, LQ + 0.1, HL, M.modelo); caixa(gc, l[1] - t, LQ, l[1], LQ + 0.1, HL, M.modelo);
+  });
   caixa(gc, 59.9, 23, 65.1, CW, 3, M.modelo); caixa(gc, 54.8, 0, 63.6, 7, 3, M.modelo); caixa(gc, 64, 0, 70.3, 7, 3, M.modelo); caixa(gc, 42.8, 0.3, 52, 4.7, 1.1, M.modelo);
   caixa(gc, 73, 0, 103, 7, 3, M.modelo); caixa(gc, 92, 9, CL, CW, 3.2, M.modelo);
   peca('Complexo', 0, 'fixo', base);
@@ -101,8 +106,9 @@ export function montaMapa(T, def, ajuda) {
 
   /* --- fase 3: lounge no Corcovado Club --- */
   const lou = raiz(), gl = noC(lou);
-  caixa(gl, 10.1, LQ, 17.5, CW, 0.16, M.amarelo, 0.05, M.arestaV); caixa(gl, 10.1, LQ, 10.2, CW, 2.4, M.amarelo, 0, M.arestaV); caixa(gl, 17.4, LQ, 17.5, CW, 2.4, M.amarelo, 0, M.arestaV);
-  caixa(gl, 10.2, CW - 0.2, 17.4, CW, 3.5, M.vermelho, 0, M.arestaV);
+  caixa(gl, 10.1, LQ, 17.5, CW, 0.16, M.amarelo, 0.05, M.arestaV); caixa(gl, 10.1, LQ, 10.2, CW, HL, M.amarelo, 0, M.arestaV); caixa(gl, 17.4, LQ, 17.5, CW, HL, M.amarelo, 0, M.arestaV);
+  caixa(gl, 10.1, LQ, 12.4, LQ + 0.1, HL, M.amarelo, 0, M.arestaV); caixa(gl, 15.2, LQ, 17.5, LQ + 0.1, HL, M.amarelo, 0, M.arestaV);   // frente: dois trechos de 2,30 m e entrada de 2,80 m (planta: cerca de 2,65 m)
+  caixa(gl, 10.2, CW - 0.2, 17.4, CW, HL, M.vermelho, 0, M.arestaV);
   peca('Lounge', 3, 'surge', lou); peca('Rotulo_lounge', 3, 'surge', rotulo('Lounge Shell · 50 m²', C(13.8, 25), 8, 'shell'));
 
   return { pecas, acende };
