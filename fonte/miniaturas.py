@@ -1,5 +1,5 @@
 """Gera img/miniaturas.jpg: uma folha com a miniatura de cada painel, usada na prévia das bolinhas de navegação.
-uso: python3 fonte/miniaturas.py <senha> [url]      (com o site servido localmente; padrão http://127.0.0.1:8791/index.html)
+uso: python3 fonte/miniaturas.py <senha> [url] [índices]      (com o site servido localmente; padrão http://127.0.0.1:8791/index.html)
 Rodar de novo sempre que um painel mudar. A grade tem 8 colunas, como em app.js (MC)."""
 import asyncio, io, sys, os
 from PIL import Image
@@ -14,13 +14,16 @@ async def main():
         await pg.goto(URL + '?q=2'); await pg.fill('#senha', SENHA); await pg.press('#senha', 'Enter'); await pg.wait_for_timeout(1500)
         await pg.add_style_tag(content='.cromo { visibility: hidden !important; }')
         tipos = await pg.evaluate("[...document.querySelectorAll('#deck > section')].map(s => s.classList.contains('vazado'))")
-        n = len(tipos); folha = Image.new('RGB', (COLS * CW, -(-n // COLS) * CH), (10, 10, 10))
+        n = len(tipos); so = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None      # terceiro argumento: só estes índices (base 0)
+        destino = os.path.join(RAIZ, 'img', 'miniaturas.jpg')
+        folha = Image.open(destino).convert('RGB') if so else Image.new('RGB', (COLS * CW, -(-n // COLS) * CH), (10, 10, 10))
         for i, tresd in enumerate(tipos):
+            if so and i not in so: continue
             await pg.evaluate(f"(() => {{ const d = document.getElementById('deck'); d.style.scrollSnapType = 'none'; d.scrollLeft = {i} * d.clientWidth; d.style.scrollSnapType = ''; }})()")
             await pg.wait_for_timeout(4200 if tresd else 900)
             im = Image.open(io.BytesIO(await pg.screenshot(type='jpeg', quality=92, timeout=240000))).convert('RGB').resize((CW, CH), Image.LANCZOS)
             folha.paste(im, ((i % COLS) * CW, (i // COLS) * CH))
-        folha.save(os.path.join(RAIZ, 'img', 'miniaturas.jpg'), quality=80, optimize=True, progressive=True)
+        folha.save(destino, quality=80, optimize=True, progressive=True)
         print(n, 'miniaturas', folha.size)
         await b.close()
 asyncio.run(main())
