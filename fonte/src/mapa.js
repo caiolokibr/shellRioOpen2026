@@ -22,7 +22,6 @@ export const MAPA = {
     { pos: m(B(-17, 27), 19), alvo: m(B(9, 7)), fov: 40, caixa: cx([B(-8, -4), B(30, -4), B(30, 24), B(-8, 24)], 5) },
     { pos: m([206, 226], 52), alvo: m([246, 160]), fov: 40, caixa: cx([[222, 114], [268, 208]], 4) },
     { pos: m(C(5, 5), 9), alvo: m(C(14, 24)), fov: 40, caixa: cx([C(7, 18), C(21, 18), C(21, 29), C(7, 29)], 4) },
-    { pos: m([200, 262], 98), alvo: m([256, 150]), fov: 40, caixa: cx([[204, 100], [322, 212]], 10) },
   ],
 };
 
@@ -106,17 +105,6 @@ export function montaMapa(T, def, ajuda) {
   caixa(gl, 10.2, CW - 0.2, 17.4, CW, 3.5, M.vermelho, 0, M.arestaV);
   peca('Lounge', 3, 'surge', lou); peca('Rotulo_lounge', 3, 'surge', rotulo('Lounge Shell · 50 m²', C(13.8, 25), 8, 'shell'));
 
-  /* --- fase 4: caminho do público e dos convidados --- */
-  const faixa = (pts, larg, cor, op) => {
-    const g = raiz(), mat = new T.MeshBasicMaterial({ color: cor, transparent: true, opacity: op, depthWrite: false });
-    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const s = new T.Mesh(new T.PlaneGeometry(L, larg), mat); s.rotation.x = -Math.PI / 2; s.rotation.z = -Math.atan2(b[1] - a[1], b[0] - a[0]); s.position.set((a[0] + b[0]) / 2, 0.14, (a[1] + b[1]) / 2); g.add(s);
-      const j = new T.Mesh(new T.CircleGeometry(larg / 2, 20), mat); j.rotation.x = -Math.PI / 2; j.position.set(b[0], 0.14, b[1]); g.add(j); }
-    return g;
-  };
-  peca('Caminho_publico', 4, 'surge', faixa([P(1404, 1445), P(1439, 1022), P(1452, 869), P(1461, 792)], 1.8, 0xffffff, 0.6));
-  peca('Caminho_estande', 4, 'surge', faixa([P(1461, 792), P(1452, 869), B(-8.5, 8), B(-2, 8.6), B(15, 8.6), B(29, 8.6)], 1.8, 0xffc600, 0.9));
-  peca('Caminho_convidados', 4, 'surge', faixa([P(1461, 792), P(1514, 797), P(1573, 738), P(1618, 769), P(1664, 779), P(1695, 724), C(-6, 4.5), C(3, 5), C(13.8, 14), C(13.8, 20.5)], 1.8, 0xdd1d21, 0.95));
   return { pecas, acende };
 }
 MAPA.monta = montaMapa;
