@@ -418,7 +418,7 @@ function monta3D() {
   }
 
   /* --- câmera --- */
-  const pose = { pos: new THREE.Vector3(), alvo: new THREE.Vector3(), fov: 45, dx: 0, dy: 0 };
+  const pose = { pos: new THREE.Vector3(), alvo: new THREE.Vector3(), fov: 45, dx: 0, dy: 0, s: 1 };
   const visor = { pos: new THREE.Vector3(...GERAL.cam.pos), alvo: new THREE.Vector3(...GERAL.cam.alvo), fov: GERAL.cam.fov };
   const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
   const fovPara = q => {
@@ -431,9 +431,13 @@ function monta3D() {
   const curva = (l, i, k, out) => { const n = l.length - 1, a = l[Math.max(0, i - 1)], b = l[i], c = l[Math.min(n, i + 1)], d = l[Math.min(n, i + 2)]; out.set(cr(a.x, b.x, c.x, d.x, k), cr(a.y, b.y, c.y, d.y, k), cr(a.z, b.z, c.z, d.z, k)); };
   // Enquadramento: em cada quadro, mede onde a caixa do conjunto cai na tela. Se não couber na área livre (entre o cabeçalho e o texto),
   // a câmera recua; depois a imagem é deslocada para a caixa ficar no centro dessa área.
+  // Quadro do render final: a imagem ocupa a tela toda (RS = 1). Um RS menor encolhe imagem e câmera juntas, sem mudar a perspectiva.
+  // Modo de captura (?semmarca na URL): as peças de marca somem, para gerar a base dos renders.
+  const SEMMARCA = /[?&]semmarca/.test(location.search);
+  const RS = 1, RTOPO = 0, RDY = (LH / 2 - (RTOPO + LH * RS / 2)) / LH;
   const camT = new THREE.PerspectiveCamera(45, LW / LH, 0.1, 200), LIVRE = { topo: 88 / LH, base: 500 / LH, larg: 0.88 };
   function percurso(quadros, cx, livre = LIVRE) {
-    const P = quadros.map(q => v3(q.pos)), A = quadros.map(q => v3(q.alvo)), DX = [], DY = [], NQ = quadros.length - 1;
+    const P = quadros.map(q => v3(q.pos)), A = quadros.map(q => v3(q.alvo)), DX = [], DY = [], SC = quadros.map(() => 1), NQ = quadros.length - 1;
     const mede = (qd, i) => {
       camT.position.copy(P[i]); camT.fov = fovPara(qd); camT.lookAt(A[i]); camT.updateProjectionMatrix(); camT.updateMatrixWorld();
       const m = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
@@ -442,7 +446,7 @@ function monta3D() {
       return m;
     };
     quadros.forEach((qd, i) => {
-      if (qd.render) { DX[i] = 0; DY[i] = 0; return; }
+      if (qd.render) { DX[i] = 0; DY[i] = RDY; SC[i] = RS; return; }      // a câmera do render não recua: a imagem inteira encolhe para dentro do quadro
       let m = mede(qd, i);
       for (let k = 0; k < 4; k++) {
         const f = Math.max((m.y1 - m.y0) / 2 / (livre.base - livre.topo), (m.x1 - m.x0) / 2 / livre.larg);
@@ -455,7 +459,7 @@ function monta3D() {
       const i = clamp(Math.floor(t), 0, NQ), a = quadros[i], b = quadros[Math.min(NQ, i + 1)], k = clamp(t - i);
       curva(P, i, k, alvoPose.pos); curva(A, i, k, alvoPose.alvo); alvoPose.fov = fovPara(a) + (fovPara(b) - fovPara(a)) * suave(k);
       const j = Math.min(NQ, i + 1), ax = DX[i], bx = DX[j], ay = DY[i], by = DY[j];
-      alvoPose.dx = ax + (bx - ax) * k; alvoPose.dy = ay + (by - ay) * k;
+      alvoPose.dx = ax + (bx - ax) * k; alvoPose.dy = ay + (by - ay) * k; alvoPose.s = SC[i] + (SC[j] - SC[i]) * k;
     };
   }
   const poseDaConstrucao = percurso(QUADROS, { x: [-7.44, 7.44], y: [0, 3.5], z: [-2.43, 2.5] });
@@ -592,7 +596,8 @@ function monta3D() {
     }
     return mudou;
   }
-  const ocultaNoEstande = pc => (pc.nome.startsWith('V2_Garra') && estado.opcao !== 'garra') || (pc.nome.startsWith('V2_Air_hockey') && estado.opcao !== 'hockey') || (forro.includes(pc) && camera.position.y > 3.42);
+  const MARCA = /^(V2_Pecten|V2_Testeira_frase|V2_Texto|V2_Neon|V2_Cortica_frase|V2_Skee_pontos)/;
+  const ocultaNoEstande = pc => (SEMMARCA && MARCA.test(pc.nome)) || (pc.nome.startsWith('V2_Garra') && estado.opcao !== 'garra') || (pc.nome.startsWith('V2_Air_hockey') && estado.opcao !== 'hockey') || (forro.includes(pc) && camera.position.y > 3.42);
   // respiro: a câmera nunca fica parada durante a construção; some ao chegar no enquadramento do render
   function respira(peso, agora) {
     if (peso <= 0.001) return;
@@ -602,7 +607,12 @@ function monta3D() {
   }
   function aplicaPose() {
     camera.position.copy(pose.pos); camera.lookAt(pose.alvo); camera.fov = pose.fov;
-    if (Math.abs(pose.dx) > 0.0005 || Math.abs(pose.dy) > 0.0005) camera.setViewOffset(LW, LH, -pose.dx * LW, pose.dy * LH, LW, LH); else if (camera.view) camera.clearViewOffset();
+    const s = pose.s || 1;
+    if (Math.abs(pose.dx) > 0.0005 || Math.abs(pose.dy) > 0.0005 || Math.abs(s - 1) > 0.0005) {
+      // o quadro inteiro da câmera ocupa um retângulo de LW·s por LH·s, deslocado por dx e dy
+      const esq = LW / 2 + pose.dx * LW - LW * s / 2, topo = LH / 2 - pose.dy * LH - LH * s / 2;
+      camera.setViewOffset(LW, LH, -esq / s, -topo / s, LW / s, LH / s);
+    } else if (camera.view) camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
   function saiDoVisor() {
@@ -705,7 +715,7 @@ function monta3D() {
       controles.update(dt);
     } else {
       if (pv <= ULT) poseDaConstrucao(t, pose);
-      else { poseDaConstrucao(nPassos - 1, pose); const k = meio(clamp(pv - ULT)); pose.pos.lerp(visor.pos, k); pose.alvo.lerp(visor.alvo, k); pose.fov += (visor.fov - pose.fov) * k; pose.dx *= 1 - k; pose.dy *= 1 - k; }
+      else { poseDaConstrucao(nPassos - 1, pose); const k = meio(clamp(pv - ULT)); pose.pos.lerp(visor.pos, k); pose.alvo.lerp(visor.alvo, k); pose.fov += (visor.fov - pose.fov) * k; pose.dx *= 1 - k; pose.dy *= 1 - k; pose.s += (1 - pose.s) * k; }
       respira(calmo || !pronto ? 0 : 1 - clamp(pv - (ULT - 1)), agora);
       aplicaPose();
     }
