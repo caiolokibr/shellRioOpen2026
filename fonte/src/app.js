@@ -86,10 +86,41 @@ const iPrimeiroIG = paineis.findIndex(ehPassoIG), nPassosIG = paineis.filter(ehP
 
 function montaTrilho() {
   const trilha = $('#trilha');
-  paineis.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Ir para ${p.dataset.secao}`); b.addEventListener('click', () => vaiPara(i)); trilha.appendChild(b); });
+  // prévia de cada painel ao passar o mouse na bolinha: recorte de uma folha de miniaturas (img/miniaturas.jpg, gerada por fonte/miniaturas.py)
+  const previa = document.createElement('div'); previa.id = 'previa'; previa.setAttribute('aria-hidden', 'true'); previa.innerHTML = '<i></i><span></span>'; $('#base').appendChild(previa);
+  const MC = 8, MW = 240, MH = 135;
+  const mostraPrevia = (b, i) => {
+    const im = previa.firstChild, base = $('#base'), x = b.offsetLeft + b.offsetWidth / 2;
+    im.style.backgroundImage = 'url(img/miniaturas.jpg)'; im.style.backgroundPosition = `${-(i % MC) * MW}px ${-Math.floor(i / MC) * MH}px`;
+    previa.lastChild.textContent = `${String(i + 1).padStart(2, '0')} · ${paineis[i].dataset.secao}`;
+    previa.style.left = Math.max(MW / 2 + 9, Math.min(base.clientWidth - MW / 2 - 9, x)) + 'px'; previa.classList.add('visivel');
+  };
+  const escondePrevia = () => previa.classList.remove('visivel');
+  paineis.forEach((p, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Ir para ${p.dataset.secao}`);
+    b.addEventListener('click', () => { vaiPara(i); b.blur(); });
+    b.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') mostraPrevia(b, i); }); b.addEventListener('pointerleave', escondePrevia);
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) mostraPrevia(b, i); }); b.addEventListener('blur', escondePrevia);
+    trilha.appendChild(b);
+  });
+  // índice lateral: lista de todos os painéis, com os atos como cabeçalho
+  const lista = $('#indice-lista'), abre = $('#abre-indice'), gaveta = $('#indice');
+  const indice = aberto => {
+    document.body.classList.toggle('indice-aberto', aberto); abre.setAttribute('aria-expanded', aberto); gaveta.setAttribute('aria-hidden', !aberto);
+    if (aberto) { const at = lista.querySelector('.atual'); if (at) lista.scrollTop = at.offsetTop - lista.offsetTop - lista.clientHeight / 2 + at.offsetHeight / 2; $('#fecha-indice').focus({ preventScroll: true }); } else abre.blur();
+  };
+  paineis.forEach((p, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span');
+    if (/^ato-\d/.test(p.id)) li.className = 'ato';
+    b.type = 'button'; n.textContent = String(i + 1).padStart(2, '0'); b.append(n, p.dataset.secao);
+    b.addEventListener('click', () => { indice(false); vaiPara(i); }); li.appendChild(b); lista.appendChild(li);
+  });
+  abre.addEventListener('click', () => indice(!document.body.classList.contains('indice-aberto')));
+  $('#fecha-indice').addEventListener('click', () => indice(false)); $('#indice-fundo').addEventListener('click', () => indice(false));
   $('#antes').addEventListener('click', () => vaiPara(estado.atual - 1));
   $('#depois').addEventListener('click', () => vaiPara(estado.atual + 1));
   addEventListener('keydown', ev => {
+    if (document.body.classList.contains('indice-aberto')) { if (ev.key === 'Escape') indice(false); return; }
     if (ev.target.closest('input, textarea') || $('#luz').classList.contains('aberta')) return;
     if (['ArrowRight', 'PageDown', ' '].includes(ev.key)) { ev.preventDefault(); vaiPara(estado.atual + 1); }
     else if (['ArrowLeft', 'PageUp'].includes(ev.key)) { ev.preventDefault(); vaiPara(estado.atual - 1); }
@@ -150,6 +181,7 @@ function aoRolar() {
     $('#secao').textContent = p.dataset.secao;
     $('#conta').textContent = `${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
     $$('#trilha button').forEach((b, k) => { b.classList.toggle('atual', k === i); b.classList.toggle('passou', k < i); });
+    $$('#indice-lista button').forEach((b, k) => b.classList.toggle('atual', k === i));
     $('#antes').disabled = i === 0; $('#depois').disabled = i === N - 1;
   }
 }

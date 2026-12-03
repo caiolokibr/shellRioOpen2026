@@ -30,13 +30,13 @@
 <header class="cromo" id="topo">
   <div class="marca">hastro agency</div>
   <div id="secao">Shell · Rio Open 2027</div>
-  <div id="conta">01 / 13</div>
+  <div class="topo-dir"><div id="conta">01 / 13</div><button type="button" id="abre-indice" aria-expanded="false" aria-controls="indice">Índice</button></div>
 </header>
 
 <main id="deck" tabindex="-1">
 
   <section class="painel escuro" id="capa" data-secao="Shell · Rio Open 2027" data-tema="escuro">
-    <video id="capa-video" src="video/capa.mp4" poster="img/capa-poster.jpg" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <video id="capa-video" src="video/capa.mp4" poster="img/capa-poster.jpg" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
     <p class="rotulo" data-entra>Hastro Agency para Shell Brasil</p>
     <h1 class="xl" data-entra="2">Proposta Rio Open 2027</h1>
     <div class="meta" data-entra="3">
@@ -247,20 +247,46 @@
     </div>
   </section>
 
-  <section class="painel escuro entrega" id="jogos" data-secao="Os jogos" data-tema="escuro">
+  <section class="painel escuro jogo" id="jogo-skee" data-secao="Jogos · skee-ball" data-tema="escuro">
     <div>
-      <p class="rotulo" data-entra>Os jogos</p>
-      <h2 class="l" data-entra="2">Quatro jogos, e nenhum se joga sozinho</h2>
+      <p class="rotulo" data-entra>Jogo 01 de 04 · circuito amarelo</p>
+      <h2 class="l" data-entra="2">Skee-ball de raquete</h2>
+      <p class="lead" data-entra="3">Duas pistas lado a lado, e a bola sobe a rampa rebatida pela raquete.</p>
+      <ul class="linhas compacta" data-entra="3"><li><b>Como se joga</b><span>Cada jogador rebate bolas de tênis rampa acima, mirando os alvos no fundo da pista.</span></li><li><b>Em dupla</b><span>Os dois jogam ao mesmo tempo, um em cada pista, dentro do tempo da rodada.</span></li><li><b>Pontos</b><span>Cada alvo tem um valor. Os resultados das duas pistas se somam.</span></li></ul>
     </div>
-    <div data-entra="3">
-      <div class="quatro">
-        <figure><img src="img/jogo-skee.jpg" alt="Duas pistas de skee-ball amarelas vistas por trás de dois jogadores com raquetes" loading="lazy"><figcaption><span class="tag">Circuito amarelo</span><h3>Skee-ball de raquete</h3><p>Duas pistas lado a lado. Cada um rebate a bola com a raquete em direção aos alvos, dentro do tempo da rodada, e os dois resultados se somam.</p></figcaption></figure>
-        <figure><img src="img/jogo-garra.jpg" alt="Máquina de garra amarela com linhas de quadra brancas, cheia de bolas de tênis" loading="lazy"><figcaption><span class="tag">Circuito amarelo</span><h3>Pega-bolinha</h3><p>Um comanda a direção da garra e o outro decide a hora de descer. Na opção com air hockey, os dois ficam em lados opostos e os gols vão para a mesma soma.</p></figcaption></figure>
-        <figure><img src="img/jogo-pinball.jpg" alt="Gabinete de pinball digital envelopado em amarelo e vermelho, com a mesa de tênis na tela" loading="lazy"><figcaption><span class="tag">Circuito vermelho</span><h3>Pinball digital</h3><p>Mesa de tênis criada para o estande, em tela. Cada jogador controla um flipper, um de cada lado do gabinete.</p></figcaption></figure>
-        <figure><img src="img/jogo-fliperama.jpg" alt="Dois fliperamas vermelhos lado a lado, entre o mural de fotos e a loja" loading="lazy"><figcaption><span class="tag">Circuito vermelho</span><h3>Fliperama</h3><p>Duas máquinas com jogo de tênis personalizado. A dupla divide a partida e busca o máximo de pontos no tempo definido.</p></figcaption></figure>
-      </div>
-      <p class="nota-img">Imagens ilustrativas.</p>
+    <figure class="foto" data-entra="3"><img src="img/jogo-skee.jpg" alt="Duas pistas de skee-ball amarelas vistas por trás de dois jogadores com raquetes" loading="lazy"><figcaption>Imagem ilustrativa.</figcaption></figure>
+  </section>
+
+  <section class="painel escuro jogo" id="jogo-garra" data-secao="Jogos · pega-bolinha" data-tema="escuro">
+    <div>
+      <p class="rotulo" data-entra>Jogo 02 de 04 · circuito amarelo</p>
+      <h2 class="l" data-entra="2">Pega-bolinha</h2>
+      <p class="lead" data-entra="3">Uma máquina de garra cheia de bolas de tênis, com o comando dividido entre os dois.</p>
+      <ul class="linhas compacta" data-entra="3"><li><b>Como se joga</b><span>A garra desce sobre as bolas e traz as que conseguir segurar, dentro do tempo da rodada.</span></li><li><b>Em dupla</b><span>Um comanda a direção da garra e o outro decide a hora de descer.</span></li><li><b>Pontos</b><span>Cada bola capturada entra na soma da dupla.</span></li><li><b>Alternativa</b><span>Air hockey no mesmo lugar: os dois em lados opostos, e os gols vão para a mesma soma.</span></li></ul>
     </div>
+    <figure class="foto" data-entra="3"><img src="img/jogo-garra.jpg" alt="Máquina de garra amarela com linhas de quadra brancas, cheia de bolas de tênis" loading="lazy"><figcaption>Imagem ilustrativa.</figcaption></figure>
+  </section>
+
+  <section class="painel escuro jogo" id="jogo-pinball" data-secao="Jogos · pinball digital" data-tema="escuro">
+    <div>
+      <p class="rotulo" data-entra>Jogo 03 de 04 · circuito vermelho</p>
+      <h2 class="l" data-entra="2">Pinball digital</h2>
+      <p class="lead" data-entra="3">Uma mesa de tênis em tela, criada para o estande.</p>
+      <ul class="linhas compacta" data-entra="3"><li><b>Como se joga</b><span>A bola corre pela mesa, e os flippers a devolvem aos alvos.</span></li><li><b>Em dupla</b><span>Cada jogador controla um flipper, um de cada lado do gabinete.</span></li><li><b>Pontos</b><span>A mesa conta os alvos acertados até o fim da rodada.</span></li><li><b>Sob medida</b><span>Jogo programado pela Hastro. O gabinete vem do fornecedor de jogos, com as especificações em levantamento.</span></li></ul>
+    </div>
+    <figure class="foto" data-entra="3"><img src="img/jogo-pinball.jpg" alt="Gabinete de pinball digital envelopado em amarelo e vermelho, com a mesa de tênis na tela" loading="lazy"><figcaption>Imagem ilustrativa.</figcaption></figure>
+  </section>
+
+  <section class="painel escuro jogo" id="jogo-fliperama" data-secao="Jogos · fliperama" data-tema="escuro">
+    <div>
+      <p class="rotulo" data-entra>Jogo 04 de 04 · circuito vermelho</p>
+      <h2 class="l" data-entra="2">Fliperama</h2>
+      <p class="lead" data-entra="3">Um jogo de plataforma em 2D, criado para o estande, com o Rio de Janeiro como cenário.</p>
+      <ul class="linhas compacta" data-entra="3"><li><b>Como se joga</b><span>O tenista corre e salta pela fase, e rebate bolas com a raquete para acertar os alvos.</span></li><li><b>Em dupla</b><span>Duas máquinas lado a lado. Cada um joga na sua, e os dois resultados se somam no fim da rodada.</span></li><li><b>Pontos</b><span>Alvos, bolas douradas e troféus somam pontos até o tempo da rodada acabar.</span></li><li><b>Sob medida</b><span>Jogo programado pela Hastro. O gabinete vem do fornecedor de jogos, com as especificações em levantamento.</span></li></ul>
+    </div>
+    <figure class="foto" data-entra="3"><img src="img/jogo-tela-copacabana.jpg" alt="Tela de jogo em pixel art: um tenista salta sobre o calçadão de Copacabana e rebate bolas em alvos, com o Pão de Açúcar ao fundo e o placar de pontos e tempo no topo" loading="lazy">
+      <div class="fases"><img src="img/jogo-tela-arpoador.jpg" alt="Fase Arpoador: tenista rebate bolas em alvos sobre boias, com o Dois Irmãos ao pôr do sol" loading="lazy"><img src="img/jogo-tela-pao-de-acucar.jpg" alt="Fase Pão de Açúcar: tenista sobre o bondinho rebate bolas em alvos presos a balões" loading="lazy"><img src="img/jogo-tela-lapa.jpg" alt="Fase Lapa: tenista salta entre os arcos e rebate bolas em alvos, com o bonde passando por cima" loading="lazy"></div>
+      <figcaption>Simulação da tela do jogo, na fase Copacabana. Abaixo, outros cenários em estudo: Arpoador, Pão de Açúcar e Lapa. Imagens ilustrativas.</figcaption></figure>
   </section>
 
   <section class="painel claro planta-ig" id="ig-planta" data-secao="Instagramável · planta" data-tema="claro">
@@ -606,6 +632,12 @@
     <button class="seta" id="depois" type="button" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
   </div>
 </nav>
+
+<div id="indice-fundo" aria-hidden="true"></div>
+<aside id="indice" aria-label="Índice da apresentação" aria-hidden="true">
+  <div class="indice-topo"><span>Índice</span><button type="button" id="fecha-indice">Fechar</button></div>
+  <ol id="indice-lista"></ol>
+</aside>
 
 <figure id="luz" aria-hidden="true"><button type="button" id="luz-fechar">Fechar</button><div><img alt=""><figcaption></figcaption></div></figure>
 
