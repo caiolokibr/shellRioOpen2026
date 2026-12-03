@@ -418,3 +418,6 @@ body.indice-aberto #indice-fundo { opacity: 1; visibility: visible; }
 #indice-lista button.atual { color: var(--ink); font-weight: 600; }
 #indice-lista button.atual span { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { #indice, #indice-fundo { transition: none; } }
+.claro.jogo .lead { color: #333; }
+.claro.jogo .foto > img { background: var(--soft); }
+.claro.jogo .foto figcaption { color: var(--mute); }
