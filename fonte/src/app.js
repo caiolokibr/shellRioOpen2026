@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { AREAS, GERAL, QUADROS, FASES, RENDERS, LINHAS, IG } from './dados.js';
 import { PAREDES, montaParede } from './paredes.js';
+import { MAPA } from './mapa.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -491,27 +492,28 @@ function monta3D() {
   const poseDoIG = BI >= 0 ? percurso(IG.quadros, IG.caixa, { topo: 96 / LH, base: 724 / LH, larg: 0.5, cx: 0.4 }) : null;
 
   /* --- paredes do Corcovado Club: cenas geradas por código, uma por versão --- */
-  extras = PAREDES.map(def => {
+  extras = [MAPA, ...PAREDES].map(def => {
     const meu = p => p.classList.contains('passo') && p.classList.contains(def.classe);
     const b = paineis.findIndex(meu), n = paineis.filter(meu).length; if (b < 0) return null;
-    const c = new THREE.Scene(); c.background = cena.background; c.fog = new THREE.Fog(0x0a0a0a, 18, 50); c.environment = cena.environment;
+    const c = new THREE.Scene(); c.background = cena.background; c.fog = def.nevoa === false ? null : new THREE.Fog(0x0a0a0a, 18, 50); c.environment = cena.environment;
     const hm = new THREE.HemisphereLight(0xffffff, 0xd9cdb8, 1); c.add(hm);
     const sl = new THREE.DirectionalLight(0xfff4e2, 2); sl.position.set(-7, 6, 6); sl.castShadow = q === 2;
     sl.shadow.mapSize.set(2048, 2048); Object.assign(sl.shadow.camera, { left: -5, right: 5, top: 5, bottom: -1, near: 1, far: 30 }); sl.shadow.bias = -0.0004; sl.shadow.normalBias = 0.02;
+    if (def.luz) { sl.position.set(...def.luz.pos); const k = def.luz.cam; Object.assign(sl.shadow.camera, { left: k[0], right: k[1], top: k[2], bottom: k[3], far: 60 }); }
     c.add(sl); c.add(chao.clone());
     const luzes = [-2.4, 2.4].map(x => { const l = new THREE.PointLight(0xffe6c4, 0, 9, 1.6); l.position.set(x, 2.6, 2.4); c.add(l); return l; });
-    return { def, b, n, ult: b + n - 1, cena: c, hemi: hm, sol: sl, luzes, pecas: [], acende: [], pronto: false, aquecer: false, sombra: true, pose: percurso(def.quadros, def.caixa) };
+    return { def, b, n, ult: b + n - 1, cena: c, hemi: hm, sol: sl, luzes, pecas: [], acende: [], pronto: false, aquecer: false, sombra: true, pose: percurso(def.quadros, def.caixa, def.livre ? { topo: def.livre[0] / LH, base: def.livre[1] / LH, larg: def.livre[2], cx: def.livre[3] } : undefined) };
   }).filter(Boolean);
   function constroi(S) {
     const ajuda = { madeira: texturaMadeira, textura: url => { const t = new THREE.TextureLoader().load(url, () => { precisa = 3; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; } };
-    const r = montaParede(THREE, S.def, ajuda); S.acende = r.acende;
+    const r = (S.def.monta || montaParede)(THREE, S.def, ajuda); S.acende = r.acende;
     r.pecas.forEach(({ nome, fase, modo, obj }) => {
       S.cena.add(obj); obj.updateMatrixWorld(true);
       const cx = new THREE.Box3().setFromObject(obj), centro = cx.getCenter(new THREE.Vector3()), alt = cx.max.y - cx.min.y;
       const g = new THREE.Group(); g.position.copy(centro); g.name = 'peca:' + nome; S.cena.add(g); g.attach(obj);
       S.pecas.push({ g, nome, fase, modo, y: centro.y, alt, x: centro.x, atraso: 0, e: -1 });
     });
-    for (let f = 1; f <= 3; f++) { const grupo = S.pecas.filter(pc => pc.fase === f); grupo.forEach((pc, i) => { pc.atraso = grupo.length > 1 ? (i / (grupo.length - 1)) * (1 - JANELA) : 0; }); }
+    for (let f = 1; f <= 4; f++) { const grupo = S.pecas.filter(pc => pc.fase === f); grupo.forEach((pc, i) => { pc.atraso = grupo.length > 1 ? (i / (grupo.length - 1)) * (1 - JANELA) : 0; }); }
     S.pronto = true; S.aquecer = true; S.sombra = true; precisa = 3;
   }
   const extraEm = x => { const l = extras.filter(S => x > S.b - 0.999 && x < S.ult + 0.999); return l.length > 1 ? (x < l[0].ult + 0.5 ? l[0] : l[1]) : l[0] || null; };
@@ -604,8 +606,8 @@ function monta3D() {
     if (S.aquecer) { S.aquecer = false; aquece(S.pecas, S.def.quadros[1].pos, S.def.quadros[1].alvo); }
     if (anima(S.pecas, S.b, dt) || S.sombra) { renderer.shadowMap.needsUpdate = true; S.sombra = false; }
     // a luz entre os planos e o neon acendem na chegada ao passo da marca
-    const n = suave(clamp(pv - (S.ult - 2)));
-    S.hemi.intensity = 0.6 - 0.24 * n; S.sol.intensity = 1.7 - 1.15 * n; S.cena.environmentIntensity = 0.5 - 0.25 * n;
+    const n = S.def.noite === false ? 0 : suave(clamp(pv - (S.ult - 2))), lz = S.def.luz;
+    S.hemi.intensity = lz ? lz.hemi : 0.6 - 0.24 * n; S.sol.intensity = lz ? lz.sol : 1.7 - 1.15 * n; S.cena.environmentIntensity = 0.5 - 0.25 * n;
     S.luzes.forEach(l => { l.intensity = 5 * n; });
     for (const m of S.acende) m.emissiveIntensity = m.userData.base * (0.38 + 0.62 * n);
     bloom.strength = 0.03 + 0.34 * n; renderer.toneMappingExposure = 1.0;

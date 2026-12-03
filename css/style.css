@@ -219,7 +219,7 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 /* ---------- construção ---------- */
 .passo { display: flex; flex-direction: column; justify-content: flex-end; }
 .passo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,10,10,.88) 0%, rgba(10,10,10,.55) 24%, rgba(10,10,10,0) 46%); pointer-events: none; }
-.passo.ig::before { background: linear-gradient(90deg, rgba(10,10,10,.82) 0%, rgba(10,10,10,.5) 26%, rgba(10,10,10,0) 50%); }
+.passo.ig::before, .passo.mp::before { background: linear-gradient(90deg, rgba(10,10,10,.82) 0%, rgba(10,10,10,.5) 26%, rgba(10,10,10,0) 50%); }
 .passo > * { position: relative; }
 #passo-final::before, #ig-final::before { background: none; }
 .passo .cartao { max-width: 520px; padding-bottom: 16px; }
