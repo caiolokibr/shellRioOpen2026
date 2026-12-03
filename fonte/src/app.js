@@ -611,7 +611,8 @@ function monta3D() {
     S.luzes.forEach(l => { l.intensity = 5 * n; });
     for (const m of S.acende) m.emissiveIntensity = m.userData.base * (0.38 + 0.62 * n);
     bloom.strength = 0.03 + 0.34 * n; renderer.toneMappingExposure = 1.0;
-    revela.style.opacity = 0;
+    // render final: entra quando a câmera já quase parou no último enquadramento, como no estande e no instagramável
+    if (S.def.render) { const sobe = suave(clamp((pv - (S.ult - 0.2)) / 0.185)), some = 1 - suave(clamp((pv - S.ult) / 0.14)); revela.style.opacity = (sobe * some).toFixed(3); } else revela.style.opacity = 0;
     S.pose(t, pose);
     respira(calmo ? 0 : 1 - clamp(pv - (S.ult - 1)), agora);
     aplicaPose();
@@ -630,7 +631,7 @@ function monta3D() {
     const qual = X ? X.def.classe : noIG ? 'ig' : 'estande';
     if (qual !== conjunto) {                                         // troca de cena no mesmo canvas
       conjunto = qual; cenaAtual = X ? X.cena : noIG ? cenaI : cena; passe.scene = cenaAtual; if (X) X.sombra = true;
-      revela.style.backgroundImage = `url(img/${noIG ? 'ig-final' : 'render-frontal'}.jpg)`;
+      revela.style.backgroundImage = `url(img/${X && X.def.render ? X.def.render : noIG ? 'ig-final' : 'render-frontal'}.jpg)`; revela.style.opacity = 0;
       if (noVisor) saiDoVisor();
       pv = p; vel = 0; renderer.shadowMap.needsUpdate = true; sombra = true; sombraI = true; precisa = 3;
     }

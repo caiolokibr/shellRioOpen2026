@@ -6,7 +6,7 @@ export const CONTORNO = [[0.0,-0.4655],[-0.0176,-0.4641],[-0.0348,-0.4599],[-0.0
 const ALT_PECTEN = 0.9311;                                        // altura da arte sobre a largura
 
 export const QUADRA = {
-  classe: 'pa', nome: 'Quadra em perspectiva',
+  classe: 'pa', nome: 'Quadra em perspectiva', render: 'parede-a-final',
   aberturas: [[6.68, 2.87], [5.92, 2.59], [5.12, 2.36], [4.32, 2.14], [3.4, 1.97]],   // largura e altura livre de cada moldura, da frente para o fundo
   rampa: 0.25, rede: 0.21,                                        // altura da rampa no fundo e altura da rede
   pecten: 0.5, linhas: { n: 6, passo: 0.62, raio: 0.011 },        // largura da arte e linhas de energia em neon
@@ -17,12 +17,12 @@ export const QUADRA = {
     { pos: [-3.6, 2.0, 9.2], alvo: [0, 1.7, -0.3], fov: 40 },
     { pos: [4.2, 1.5, 8.6], alvo: [0, 1.6, -0.3], fov: 40 },
     { pos: [1.8, 1.7, 9.2], alvo: [0, 1.7, -0.3], fov: 40 },
-    { pos: [0, 1.75, 10.2], alvo: [0, 1.75, -0.3], fov: 38 },
+    { pos: [0, 1.47, 7.6], alvo: [0, 1.47, -0.3], fov: 38, render: true, lente: 29.4 },   // enquadramento do render final
   ],
 };
 
 export const MORROS = {
-  classe: 'pb', nome: 'Morros do Rio',
+  classe: 'pb', nome: 'Morros do Rio', render: 'parede-b-final',
   bola: { d: 2.6, x: 0, y: 1.55 },
   rede: 0.914,
   pecten: 0.5, margem: 0.3,
@@ -42,7 +42,7 @@ export const MORROS = {
     { pos: [3.6, 2.0, 9.2], alvo: [0, 1.7, -0.3], fov: 40 },
     { pos: [-4.2, 1.5, 8.6], alvo: [0, 1.6, -0.3], fov: 40 },
     { pos: [-1.8, 1.7, 9.2], alvo: [0, 1.7, -0.3], fov: 40 },
-    { pos: [0, 1.75, 10.2], alvo: [0, 1.75, -0.3], fov: 38 },
+    { pos: [0, 1.47, 7.6], alvo: [0, 1.47, -0.3], fov: 38, render: true, lente: 29.4 },   // enquadramento do render final
   ],
 };
 export const PAREDES = [QUADRA, MORROS];
