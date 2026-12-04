@@ -373,6 +373,12 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 /* ---------- jogos, corcovado e brindes ---------- */
 .foto { margin: 0; }
 .nota-img { font-size: 12.5px; opacity: .62; margin-top: 14px; }
+/* pins da área VIP: texto à esquerda, seis peças em grade à direita */
+.pins-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 660px; gap: 64px; align-items: end; }
+.pins-pagina .lead { margin-bottom: 22px; }
+.pins-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
+.pins-grade img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #c9c1b8; }
+.pins-grade figcaption { font-size: 13.5px; margin-top: 7px; }
 .cinco.quatro-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cinco.quatro-col h3 { min-height: 0; }
 #corcovado { display: flex; flex-direction: column; justify-content: space-between; }
