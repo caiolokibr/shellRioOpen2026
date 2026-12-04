@@ -220,11 +220,6 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .ficha .medida { margin-top: 14px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .link { margin-top: 18px; font-size: 14px; font-weight: 500; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 .link:hover { color: var(--arena); }
-.troca { display: inline-flex; border: 1px solid currentColor; border-radius: 999px; padding: 3px; font-size: 13px; }
-.troca button { padding: 7px 14px; border-radius: 999px; transition: background .25s, color .25s; white-space: nowrap; }
-.troca button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
-.vazado .troca button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
-.troca-rotulo { font-size: 12.5px; opacity: .62; margin-right: 10px; }
 
 /* ---------- construção ---------- */
 .passo { display: flex; flex-direction: column; justify-content: flex-end; }

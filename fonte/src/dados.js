@@ -52,19 +52,9 @@ export const AREAS = [
     cam: { pos: [4.7, 1.6, 6.3], alvo: [6.1, 1.41, 1.92], fov: 46 },
   },
   {
-    id: 'centro', nome: 'Garra de bolinhas', variante: {
-      garra: {
-        nome: 'Garra de bolinhas',
-        texto: 'Máquina de pegar bolas de tênis junto à coluna central, com os controles virados para dentro do estande.',
-        medida: '1,10 × 1,27 × 2,00 m', planta: [-0.554, 0.554, 1.036, 2.31], rotulo: [0, 1.67],
-      },
-      hockey: {
-        nome: 'Air hockey de tênis',
-        texto: 'Mesa pequena com tampo cor de saibro, marcação de quadra e uma mini rede no meio. O disco é uma bola de tênis vista de cima.',
-        medida: '1,50 × 0,80 × 0,80 m', planta: [-0.098, 1.684, 0.433, 1.443], rotulo: [0.79, 0.94],
-      },
-    },
-    texto: '', medida: '', planta: [-0.554, 0.554, 1.036, 2.31], rotulo: [0, 1.67],
+    id: 'centro', nome: 'Garra de bolinhas',
+    texto: 'Máquina de pegar bolas de tênis junto à coluna central, com os controles virados para dentro do estande.',
+    medida: '1,10 × 1,27 × 2,00 m', planta: [-0.554, 0.554, 1.036, 2.31], rotulo: [0, 1.67],
     cam: { pos: [3.1, 1.85, 5.3], alvo: [0.4, 0.9, 1.4], fov: 48 },
   },
 ];
@@ -90,7 +80,7 @@ export const FASES = [
   ['V2_Parede_', 2, 'sobe'], ['V2_Cortica_paredes', 2, 'sobe'], ['V2_Loja_parede', 2, 'sobe'], ['V2_Loja_prateleiras', 2, 'surge'],
   ['V2_Balcao', 2, 'sobe'], ['V2_Skee_pistas', 2, 'sobe'], ['V2_Faixa_fundo', 2, 'desce'],
   ['V2_Skee_alvos', 3, 'surge'], ['V2_Skee_pontos', 3, 'surge'], ['V2_Skee_rede', 3, 'sobe'],
-  ['V2_Pinball', 3, 'surge'], ['V2_Posto', 3, 'surge'], ['V2_Garra', 3, 'surge'], ['V2_Air_hockey', 3, 'surge'], ['V2_Loja_brindes', 3, 'surge'],
+  ['V2_Pinball', 3, 'surge'], ['V2_Posto', 3, 'surge'], ['V2_Garra', 3, 'surge'], ['V2_Loja_brindes', 3, 'surge'],
   ['V2_Pecten', 4, 'surge'], ['V2_Testeira_frase', 4, 'surge'], ['V2_Texto', 4, 'surge'], ['V2_Neon', 4, 'surge'], ['V2_Cortica_frase', 4, 'surge'],
   ['V2_Polaroids', 4, 'surge'], ['V2_Imas', 4, 'surge'], ['V2_Skee_fitas', 4, 'surge'],
   ['V2_Teto', 5, 'desce'], ['V2_Luminarias', 5, 'desce'],

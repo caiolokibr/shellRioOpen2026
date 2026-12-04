@@ -64,17 +64,8 @@ function portao(aoAbrir) {
 }
 
 /* ------------------------------------------------------------------ estado compartilhado */
-const estado = { opcao: 'garra', area: 'skee', p: 0, atual: 0, animando: false };
-const ouvintes = [];
-function defineOpcao(o) {
-  estado.opcao = o;
-  $$('[data-troca] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.opcao === o)));
-  ouvintes.forEach(f => f());
-}
-function dadosArea(id) {
-  const a = id === 'geral' ? GERAL : AREAS.find(x => x.id === id);
-  return a.variante ? { ...a, ...a.variante[estado.opcao] } : a;
-}
+const estado = { area: 'skee', p: 0, atual: 0, animando: false };
+const dadosArea = id => id === 'geral' ? GERAL : AREAS.find(x => x.id === id);
 
 /* ------------------------------------------------------------------ trilho */
 const deck = $('#deck'); const paineis = $$('.painel'); const N = paineis.length;
@@ -209,8 +200,7 @@ function montaPlanta() {
     s += ret(4.33, 5.08, -0.84, -0.17, `fill="${vm}"`) + ret(4.33, 5.08, -0.17, 0.5, `fill="${vm}"`) + lin(4.33, -0.17, 5.08, -0.17, 'stroke="#fff" stroke-width="1.5"');
     s += `<path d="M ${X(5.16)} ${Z(0.9)} L ${X(6.6)} ${Z(0.9)} Q ${X(7.41)} ${Z(0.9)} ${X(7.41)} ${Z(1.65)} L ${X(7.41)} ${Z(2.5)}" fill="none" stroke="${am}" stroke-width="7"/>`;   // parede curva da loja
     s += ret(5.1, 7.435, 1.92, 2.5, `fill="#fff" stroke="${ink}" stroke-width="1.2"`);                       // balcão
-    if (estado.opcao === 'garra') s += ret(-0.554, 0.554, 1.036, 2.31, `fill="${am}" stroke="${ink}" stroke-width="1.2"`);
-    else s += ret(-0.098, 1.684, 0.433, 1.443, `fill="#d9743a" stroke="${am}" stroke-width="5"`) + lin(0.793, 0.433, 0.793, 1.443, 'stroke="#fff" stroke-width="2"');
+    s += ret(-0.554, 0.554, 1.036, 2.31, `fill="${am}" stroke="${ink}" stroke-width="1.2"`);                 // garra de bolinhas
     s += lin(-7.42, 0.545, -3.98, 0.545, `stroke="${ink}" stroke-width="1.4" stroke-dasharray="5 4"`);      // rede
     s += lin(-7.4, 0.62, -7.4, 2.37, `stroke="${am}" stroke-width="6"`);                                    // raquetes
     const parede = `stroke="${ink}" stroke-width="5" stroke-linecap="square" fill="none"`;
@@ -239,7 +229,6 @@ function montaPlanta() {
   svg.addEventListener('click', ev => { const g = ev.target.closest('[data-area]'); if (g) escolhe(g.dataset.area); });
   $('#legenda').addEventListener('click', ev => { const g = ev.target.closest('[data-area]'); if (g) escolhe(g.dataset.area); });
   svg.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { const g = ev.target.closest('[data-area]'); if (g) { ev.preventDefault(); escolhe(g.dataset.area); } } });
-  ouvintes.push(() => { desenha(); ficha(); });
   desenha(); ficha();
 }
 
@@ -479,8 +468,7 @@ function monta3D() {
     if (!id || id === 'geral') { nota.classList.remove('visivel'); return; }
     const a = dadosArea(id); nota.innerHTML = `<h3>${a.nome}</h3><p>${a.texto}</p><p class="medida">${a.medida}</p>`; nota.classList.add('visivel');
   }
-  [GERAL, ...AREAS].forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = a.id; b.textContent = a.id === 'centro' ? 'Jogo central' : a.nome; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => foca(a.id)); pontos.appendChild(b); });
-  ouvintes.push(() => { sombra = true; precisa = 3; if (pontoAtual === 'centro') marcaPonto('centro'); });
+  [GERAL, ...AREAS].forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = a.id; b.textContent = a.nome; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => foca(a.id)); pontos.appendChild(b); });
 
   /* --- instagramável: segunda cena, desenhada no mesmo canvas --- */
   const BI = iPrimeiroIG, ULTI = BI + nPassosIG - 1;
@@ -598,7 +586,7 @@ function monta3D() {
     return mudou;
   }
   const MARCA = /^(V2_Pecten|V2_Testeira_frase|V2_Texto|V2_Neon|V2_Cortica_frase|V2_Skee_pontos)/;
-  const ocultaNoEstande = pc => (SEMMARCA && MARCA.test(pc.nome)) || (pc.nome.startsWith('V2_Garra') && estado.opcao !== 'garra') || (pc.nome.startsWith('V2_Air_hockey') && estado.opcao !== 'hockey') || (forro.includes(pc) && camera.position.y > 3.42);
+  const ocultaNoEstande = pc => (SEMMARCA && MARCA.test(pc.nome)) || (forro.includes(pc) && camera.position.y > 3.42);
   // respiro: a câmera nunca fica parada durante a construção; some ao chegar no enquadramento do render
   function respira(peso, agora) {
     if (peso <= 0.001) return;
@@ -736,7 +724,6 @@ function monta3D() {
 
 /* ------------------------------------------------------------------ início */
 function inicia() {
-  $$('[data-troca] button').forEach(b => b.addEventListener('click', () => defineOpcao(b.dataset.opcao)));
   montaTrilho(); montaPlanta(); montaPlantaIG(); montaRenders(); const jogo = montaJogo(); if (new URLSearchParams(location.search).has('teste')) window.__jogo = jogo; tocaCapa();
   try { monta3D(); } catch (e) { console.error(e); }
 }
