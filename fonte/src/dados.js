@@ -10,8 +10,8 @@ export const AREAS = [
     cam: { pos: [-1.3, 1.55, 1.9], alvo: [-5.1, 1.37, -0.67], fov: 62 },
   },
   {
-    id: 'pinball', nome: 'Pinball de tênis',
-    texto: 'Máquina locada, envelopada em vermelho, com a testeira ilustrada no tema do jogo. Ao lado, uma parede com 32 raquetes amarelas.',
+    id: 'pinball', nome: 'Pinball digital',
+    texto: 'Mesa de tênis em tela, gabinete envelopado em amarelo e vermelho e pernas mais curtas, com banco para jogar sentado. Ao lado, uma parede com 32 raquetes amarelas.',
     medida: 'Pinball de 1,42 × 0,78 m',
     planta: [-7.41, -6.0, 1.28, 2.04], rotulo: [-6.7, 1.66],
     cam: { pos: [-3.3, 1.5, 3.6], alvo: [-6.7, 1.29, 1.15], fov: 54 },

@@ -1,14 +1,20 @@
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, weld, meshopt, getBounds, textureCompress } from '@gltf-transform/functions';
+import { dedup, prune, weld, meshopt, getBounds } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import fs from 'fs';
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const doc = await io.read(process.argv[2]);
-// texturas em JPEG de até 640 px: o GLB exportado do Blender traz PNG grandes
-await doc.transform(dedup(), weld(), prune(), textureCompress({ encoder: sharp, targetFormat: 'jpeg', quality: 80, resize: [640, 640] }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+// texturas em JPEG de até 640 px: o GLB exportado do Blender traz imagens grandes. O atlas do pinball fica maior, porque a câmera chega perto dele
+const ATLAS = /pinball_arte/i;
+for (const t of doc.getRoot().listTextures()) {
+  const lado = ATLAS.test(t.getName()) ? 1280 : 640;
+  const buf = await sharp(Buffer.from(t.getImage())).resize(lado, lado, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: ATLAS.test(t.getName()) ? 84 : 80 }).toBuffer();
+  t.setImage(new Uint8Array(buf)).setMimeType('image/jpeg');
+}
+await doc.transform(dedup(), weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
 await io.write(process.argv[3], doc);
 const info = {};
 for (const n of doc.getRoot().listNodes()) { if (!n.getMesh()) continue; const b = getBounds(n); info[n.getName()] = { min: b.min.map(v => +v.toFixed(3)), max: b.max.map(v => +v.toFixed(3)) }; }
