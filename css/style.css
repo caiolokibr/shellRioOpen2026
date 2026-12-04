@@ -380,6 +380,8 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .pins-grade img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #c9c1b8; }
 .pins-grade figcaption { font-size: 13.5px; margin-top: 7px; }
 .kit-grade img { object-position: 100% 50%; }
+#pins, #letras { align-items: flex-start; }
+#pins .caixa, #letras .caixa { width: 400px; margin-top: 56px; }    /* caixa mais estreita: a base das peças começa logo ao lado */
 #iniciais { align-items: flex-start; }
 #iniciais .caixa { width: 440px; margin-top: 56px; }
 .cinco.quatro-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
