@@ -343,7 +343,7 @@ function monta3D() {
   Object.assign(controles, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 1.4, maxDistance: 24, minPolarAngle: 0.25, maxPolarAngle: 1.52, minAzimuthAngle: -1.7, maxAzimuthAngle: 1.7, zoomSpeed: 0.8, rotateSpeed: 0.6, enabled: false });
   // Guia dos controles: na primeira chegada ao visor o estande balança devagar e um quadro mostra os gestos; o primeiro gesto encerra os dois.
   const guia = $('#guia'); let interagiu = false;
-  const fimDoGuia = () => { if (interagiu) return; interagiu = true; controles.autoRotate = false; guia.classList.remove('visivel'); };
+  const fimDoGuia = () => { if (interagiu) return; interagiu = true; controles.autoRotate = false; guia.classList.add('parado'); };     // o guia dos controles fica sempre à vista; só para de animar
   controles.addEventListener('start', () => { voo = null; marcaPonto(null); fimDoGuia(); });
   controles.addEventListener('change', () => { precisa = 2; });
   deck.addEventListener('scroll', () => { precisa = 2; }, { passive: true });
@@ -707,7 +707,7 @@ function monta3D() {
       noVisor = true; pv = p; vel = 0; if (camera.view) camera.clearViewOffset(); if (!visor.mexido) visor.fov = fovPara(GERAL.cam);
       controles.target.copy(visor.alvo); camera.position.copy(visor.pos); camera.fov = visor.fov; camera.updateProjectionMatrix(); controles.enabled = true;
       if (pendente) { const id = pendente; pendente = null; foca(id); } else if (!pontoAtual) marcaPonto('geral');
-      if (!interagiu) { guia.classList.add('visivel'); controles.autoRotate = !calmo; controles.autoRotateSpeed = 1.3; }
+      guia.classList.add('visivel'); if (!interagiu) { controles.autoRotate = !calmo; controles.autoRotateSpeed = 1.3; }
     }
     if (!chegou && noVisor) saiDoVisor();
     if (noVisor) {

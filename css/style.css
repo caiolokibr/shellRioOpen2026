@@ -261,8 +261,9 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 #nota .medida { margin-top: 10px; font-size: 12.5px; color: #a8a8a8; font-variant-numeric: tabular-nums; }
 
 /* guia dos controles: aparece na chegada e some no primeiro gesto */
-#guia { position: absolute; left: 50%; bottom: calc(var(--chrome) + 84px); transform: translate(-50%, 14px); display: flex; pointer-events: none; background: rgba(10,10,10,.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.5); opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), transform .7s var(--ease), visibility .7s; }
-#guia.visivel { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: .5s; }
+#guia { position: absolute; right: var(--m); bottom: calc(var(--chrome) + 84px); transform: translateY(14px); display: flex; pointer-events: none; background: rgba(10,10,10,.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.5); opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), transform .7s var(--ease), visibility .7s; }
+#guia.visivel { opacity: 1; visibility: visible; transform: none; transition-delay: .5s; }
+#guia.parado svg * { animation: none; }                              /* depois do primeiro gesto o guia continua à vista, sem animar */
 .guia-item { display: flex; align-items: center; gap: 14px; padding: 16px 26px 16px 20px; font-size: 15px; line-height: 1.3; white-space: nowrap; }
 .guia-item + .guia-item { border-left: 1px solid rgba(255,255,255,.18); }
 .guia-item svg { width: 48px; height: 48px; flex: none; fill: none; stroke: var(--white); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -460,5 +461,6 @@ body.indice-aberto #indice-fundo { opacity: 1; visibility: visible; }
 .render-cheio { display: flex; flex-direction: column; justify-content: flex-end; }
 .render-cheio .fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
 .render-cheio::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(10,10,10,.74) 0%, rgba(10,10,10,0) 24%), linear-gradient(180deg, rgba(10,10,10,.5) 0%, rgba(10,10,10,0) 14%); }
+.render-cheio.so-render::before { display: none; }                 /* página só com a imagem, sem legenda nem degradê */
 .render-cheio > div { position: relative; z-index: 2; }
 .render-cheio h2 { margin: 6px 0 0; }
