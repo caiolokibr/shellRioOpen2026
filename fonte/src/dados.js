@@ -79,7 +79,7 @@ export const QUADROS = [
   { pos: [9.6, 3.8, 12.4], alvo: [0.4, 1.3, -0.4], fov: 44 },
   { pos: [4.4, 2.7, 13.6], alvo: [0.3, 1.6, 0], fov: 46 },
   { pos: [0, 2.0, 13.8], alvo: [0, 1.6, 0], fov: 48 },
-  { pos: [0, 1.55, 10.3], alvo: [0, 1.62, 0], fov: 64.6, render: true },
+  { pos: [0, 2.0, 13.8], alvo: [0, 1.6, 0], fov: 48 },      // render final: mesmo enquadramento do passo anterior, para a imagem entrar sem salto
 ];
 
 // Fase de cada peça do modelo: [prefixo do nome, fase, modo de entrada]
