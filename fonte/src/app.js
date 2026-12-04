@@ -290,8 +290,8 @@ function montaRenders() {
   const grade = $('#grade'), luz = $('#luz');
   RENDERS.forEach(([arq, nome]) => {
     const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = `<img src="img/render-${arq}.jpg" alt="${nome}" loading="lazy"><span>${nome}</span>`;
-    b.addEventListener('click', () => { $('img', luz).src = `img/render-${arq}.jpg`; $('img', luz).alt = nome; $('figcaption', luz).textContent = nome; luz.classList.add('aberta'); luz.setAttribute('aria-hidden', 'false'); });
+    b.innerHTML = `<img src="img/${arq}.jpg" alt="${nome}" loading="lazy"><span>${nome}</span>`;
+    b.addEventListener('click', () => { $('img', luz).src = `img/${arq}.jpg`; $('img', luz).alt = nome; $('figcaption', luz).textContent = nome; luz.classList.add('aberta'); luz.setAttribute('aria-hidden', 'false'); });
     grade.appendChild(b);
   });
   const fecha = () => { luz.classList.remove('aberta'); luz.setAttribute('aria-hidden', 'true'); };
