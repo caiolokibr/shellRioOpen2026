@@ -87,6 +87,7 @@ body.tema-escuro .cromo { color: var(--white); }
 #trilha button { flex: 1; min-width: 0; height: 24px; position: relative; }
 #trilha button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: currentColor; opacity: .2; transition: opacity .3s, transform .3s; }
 #trilha button.passou::before { opacity: .5; }
+#trilha button.marco::before { background: #FFC600; opacity: 1; width: 8px; height: 8px; margin: -4px 0 0 -4px; }      /* capas e aberturas de capítulo */
 #trilha button.atual::before, #trilha button:hover::before, #trilha button:focus-visible::before { opacity: 1; transform: scale(1.5); }
 #previa { position: absolute; left: 0; bottom: 50px; width: 242px; margin-left: -121px; background: var(--white); color: var(--ink); border: 1px solid rgba(10,10,10,.2); opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; pointer-events: none; }
 #previa.visivel { opacity: 1; transform: none; }

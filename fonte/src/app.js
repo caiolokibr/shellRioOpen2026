@@ -93,6 +93,7 @@ function montaTrilho() {
     b.addEventListener('click', () => { vaiPara(i); b.blur(); });
     b.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') mostraPrevia(b, i); }); b.addEventListener('pointerleave', escondePrevia);
     b.addEventListener('focus', () => { if (b.matches(':focus-visible')) mostraPrevia(b, i); }); b.addEventListener('blur', escondePrevia);
+    if (p.id === 'capa' || /^ato-\d/.test(p.id) || p.classList.contains('capa-secao')) b.classList.add('marco');      // capas e aberturas ficam marcadas em amarelo
     trilha.appendChild(b);
   });
   // índice lateral: lista de todos os painéis, com os atos como cabeçalho
