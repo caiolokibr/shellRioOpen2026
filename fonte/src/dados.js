@@ -92,7 +92,7 @@ export const RENDERS = [      // galeria do fim: [arquivo em img/, legenda]
   ['ig-final', 'Instagramável'], ['parede-a-final', 'Corcovado Club, parede versão A'], ['parede-b-final', 'Corcovado Club, parede versão B'], ['corcovado-abertura', 'Corcovado Club, a troca de lado'],
   ['jogo-tela-copacabana', 'Jogo do fliperama, Copacabana'], ['jogo-tela-arpoador', 'Jogo do fliperama, Arpoador'], ['jogo-tela-pao-de-acucar', 'Jogo do fliperama, Pão de Açúcar'], ['jogo-tela-lapa', 'Jogo do fliperama, Lapa'],
   ['jogo-skee', 'Skee-ball de raquete'], ['jogo-garra', 'Pega-bolinha'], ['brindes-uso', 'Brindes em uso'], ['brinde-viseira-uso', 'Viseira em uso'], ['brinde-bolsa-uso', 'Bolsa esportiva em uso'],
-  ['brinde-munhequeira', 'Munhequeira'], ['brinde-testeira', 'Testeira'], ['brinde-viseira', 'Viseira'], ['brinde-garrafa', 'Garrafa'], ['brinde-sacola', 'Sacochila'], ['brinde-bolsa', 'Bolsa esportiva'], ['brinde-kit', 'Kit do convidado'],
+  ['brinde-munhequeira', 'Munhequeira'], ['brinde-testeira', 'Testeira'], ['brinde-viseira', 'Viseira'], ['brinde-garrafa', 'Garrafa'], ['brinde-sacola', 'Sacochila'], ['brinde-bolsa', 'Bolsa esportiva'],
 ];
 
 // Marcação do piso na planta (x0, z0, x1, z1)

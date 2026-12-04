@@ -103,7 +103,7 @@ function montaTrilho() {
   };
   paineis.forEach((p, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span');
-    if (/^ato-\d/.test(p.id)) li.className = 'ato';
+    if (/^ato-\d/.test(p.id)) li.className = 'ato'; else if (p.classList.contains('capa-secao')) li.className = 'capitulo';
     b.type = 'button'; n.textContent = String(i + 1).padStart(2, '0'); b.append(n, p.dataset.secao);
     b.addEventListener('click', () => { indice(false); vaiPara(i); }); li.appendChild(b); lista.appendChild(li);
   });
