@@ -98,7 +98,7 @@ export const FASES = [
 
 export const RENDERS = [      // galeria do fim: [arquivo em img/, legenda]
   ['render-frontal', 'Estande, visto do corredor'], ['render-3q-leste', 'Estande, lado leste'], ['render-3q-oeste', 'Estande, lado oeste'], ['render-skee', 'Skee-ball de raquete'],
-  ['render-pinball', 'Pinball'], ['render-tvs', 'Parede de TVs'], ['render-posto', 'Fliperamas'], ['render-loja', 'Loja e balcão'],
+  ['render-pinball', 'Pinball digital'], ['render-tvs', 'Parede de TVs'], ['render-posto', 'Fliperamas'], ['render-loja', 'Loja e balcão'],
   ['ig-final', 'Instagramável'], ['parede-a-final', 'Corcovado Club, parede versão A'], ['parede-b-final', 'Corcovado Club, parede versão B'], ['corcovado-abertura', 'Corcovado Club, a troca de lado'],
   ['jogo-tela-copacabana', 'Jogo do fliperama, Copacabana'], ['jogo-tela-arpoador', 'Jogo do fliperama, Arpoador'], ['jogo-tela-pao-de-acucar', 'Jogo do fliperama, Pão de Açúcar'], ['jogo-tela-lapa', 'Jogo do fliperama, Lapa'],
   ['jogo-skee', 'Skee-ball de raquete'], ['jogo-garra', 'Pega-bolinha'], ['brindes-uso', 'Brindes em uso'], ['brinde-viseira-uso', 'Viseira em uso'], ['brinde-bolsa-uso', 'Bolsa esportiva em uso'],
