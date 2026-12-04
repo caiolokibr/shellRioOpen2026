@@ -8,6 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { AREAS, GERAL, QUADROS, FASES, RENDERS, LINHAS, IG } from './dados.js';
+import { montaJogo } from './jogo.js';
 import { PAREDES, montaParede } from './paredes.js';
 import { MAPA } from './mapa.js';
 
@@ -736,7 +737,7 @@ function monta3D() {
 /* ------------------------------------------------------------------ início */
 function inicia() {
   $$('[data-troca] button').forEach(b => b.addEventListener('click', () => defineOpcao(b.dataset.opcao)));
-  montaTrilho(); montaPlanta(); montaPlantaIG(); montaRenders(); tocaCapa();
+  montaTrilho(); montaPlanta(); montaPlantaIG(); montaRenders(); const jogo = montaJogo(); if (new URLSearchParams(location.search).has('teste')) window.__jogo = jogo; tocaCapa();
   try { monta3D(); } catch (e) { console.error(e); }
 }
 portao(inicia);
