@@ -1,4 +1,4 @@
-# Key images da personalização: cola os pins, em tamanho real, sobre uma foto base sem pins.
+# Key images da personalização: cola os pins e as letras bordadas, em tamanho real, sobre uma foto base sem eles.
 # uso: python3 compoe_key.py <base> <pasta com rec_XX.png> <saida.jpg> <itens|iniciais>
 import sys
 from PIL import Image, ImageFilter, ImageEnhance
@@ -16,8 +16,10 @@ ARRANJOS = {
         ('rec_19.png', (1232, 1090), 2.7, -9),      # 40 iguais
         ('rec_22.png', (1352, 1106), 3.2, -24),     # raquete
     ]),
-    'iniciais': (28.7, [                            # bolsa com as letras bordadas
-        ('rec_24.png', (1570, 752), 3.0,  4),       # coqueiro
+    'iniciais': (28.7, [                            # bolsa com as iniciais bordadas, de 2,4 cm de altura
+        ('letra_L.png', (1749, 779), -2.4, 6),      # medida negativa: vale para a altura, e a peça não recebe o ajuste de cor dos pins
+        ('letra_M.png', (1812, 772), -2.4, 6),
+        ('rec_24.png', (1584, 756), 3.0,  4),       # coqueiro
         ('rec_09.png', (1762, 934), 3.3, 10),       # Jogar junto
         ('rec_19.png', (2024, 926), 2.7,  3),       # 40 iguais
         ('rec_08.png', (2204, 772), 2.8,  8),       # calçadão
@@ -30,12 +32,12 @@ k = PXCM / 25.0                                     # sombra e desfoque acompanh
 
 def prepara(arq, cm, giro):
     p = Image.open(f'{pasta}/{arq}').convert('RGBA')
-    f = cm * PXCM / max(p.size)
+    f = cm * PXCM / max(p.size) if cm > 0 else -cm * PXCM / p.height
     p = p.resize((max(1, round(p.width * f)), max(1, round(p.height * f))), Image.LANCZOS)
     p = p.rotate(giro, expand=True, resample=Image.BICUBIC)
     r, g, b, a = p.split()
-    cor = ImageEnhance.Brightness(Image.merge('RGB', (r, g, b))).enhance(1.03)
-    m = np.asarray(cor).astype(np.float32) * np.array([1.0, 0.975, 0.90])   # luz quente do fim de tarde
+    cor = ImageEnhance.Brightness(Image.merge('RGB', (r, g, b))).enhance(1.03 if cm > 0 else 1.0)
+    m = np.asarray(cor).astype(np.float32) * (np.array([1.0, 0.975, 0.90]) if cm > 0 else 1.0)   # luz quente do fim de tarde; as letras já foram fotografadas nela
     cor = Image.fromarray(np.clip(m, 0, 255).astype(np.uint8))
     return Image.merge('RGBA', (*cor.split(), a))
 
