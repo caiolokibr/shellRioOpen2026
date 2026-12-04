@@ -462,6 +462,8 @@ body.indice-aberto #indice-fundo { opacity: 1; visibility: visible; }
 .brinde { display: flex; align-items: center; }
 .brinde .fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--soft); }
 .brinde .caixa { position: relative; width: 500px; background: var(--white); color: var(--ink); padding: 34px 36px 26px; }
+#pins-uso { align-items: flex-start; }
+#pins-uso .caixa { width: 440px; margin-top: 56px; }                 /* a caixa sobe para não encostar na viseira */
 .brinde .l { font-size: 46px; margin-top: 10px; }
 .brinde .lead { margin: 12px 0 20px; font-size: 17px; color: #333; }
 .brinde .nota-img { margin-top: 14px; }
