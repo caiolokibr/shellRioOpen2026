@@ -407,6 +407,7 @@ body.tema-escuro .seta:hover svg { stroke: var(--ink); }
 .jogo .lead { margin: 14px 0 24px; font-size: 18px; color: #d0d0d0; max-width: 30em; }
 .jogo .foto > img { aspect-ratio: 4 / 3; object-fit: cover; background: #1c1c1c; }
 .jogo .foto figcaption { color: #b4b4b4; }
+.jogo .linhas li.destaque b { color: #FFC600; }                                   /* acessibilidade em destaque */
 #jogo-fliperama .foto > img { aspect-ratio: 1344 / 752; }
 .tela-jogo { position: relative; }
 .tela-jogo img { aspect-ratio: 1344 / 752; object-fit: cover; background: #1c1c1c; }
