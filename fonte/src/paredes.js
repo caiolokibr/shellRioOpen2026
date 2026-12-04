@@ -115,12 +115,12 @@ export function montaParede(T, def, ajuda) {
   const tubo = (pts, z, raio, fechada, mat) => { const curva = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], z)), fechada, 'centripetal'); return new T.Mesh(new T.TubeGeometry(curva, Math.max(24, pts.length * 3), raio, 6, fechada), mat); };
   const placa = (larg, alt, mat) => new T.Mesh(new T.PlaneGeometry(larg, alt), mat);
   const pecten = (larg, x, y, z) => {
-    const t = ajuda.textura('img/pecten-512.png');
+    const t = ajuda.textura('img/pecten-512.png?v=2');
     const m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.5, transparent: true, alphaTest: 0.35, roughness: 0.45 }); m.userData.base = 0.9; acende.push(m);
     const p = placa(larg, larg, m); p.position.set(x, y, z); return p;
   };
   const frase = (largTexto, xCentro, yCentro, z) => {
-    const t = ajuda.textura('img/corc-frase.png'), larg = largTexto / 0.7915;
+    const t = ajuda.textura('img/corc-frase.png?v=2'), larg = largTexto / 0.7915;
     const m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 1.6, transparent: true, depthWrite: false, roughness: 0.5 }); m.userData.base = 2.2; acende.push(m);
     const p = placa(larg, larg * 160 / 2048, m); p.position.set(xCentro, yCentro, z); return p;
   };

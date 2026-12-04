@@ -59,7 +59,7 @@ export function montaMapa(T, def, ajuda) {
 
   /* --- fase 0: planta no piso e volumes do complexo --- */
   const base = raiz();
-  { const t = ajuda.textura('img/mapa-planta.jpg'), pl = new T.Mesh(new T.PlaneGeometry(LARG, PROF), new T.MeshLambertMaterial({ map: t })); pl.rotation.x = -Math.PI / 2; pl.position.set(OX, 0.02, OZ); pl.receiveShadow = true; base.add(pl); }
+  { const t = ajuda.textura('img/mapa-planta.jpg?v=2'), pl = new T.Mesh(new T.PlaneGeometry(LARG, PROF), new T.MeshLambertMaterial({ map: t })); pl.rotation.x = -Math.PI / 2; pl.position.set(OX, 0.02, OZ); pl.receiveShadow = true; base.add(pl); }
   const AH = { s: 3.5, v: 7, o: 4.5, b: 3, y: 3.5 }, MV = { s: M.vol, v: M.volAlto, y: M.vol, b: M.apoio };
   SITE.boxes.forEach(b => { const g = new T.BoxGeometry(b[3], AH[b[0]], b[4]), ms = new T.Mesh(g, MV[b[0]]); ms.position.set(b[1], AH[b[0]] / 2, b[2]); ms.rotation.y = -b[5] * Math.PI / 180; ms.castShadow = true; ms.receiveShadow = true; base.add(ms); });
   { const a = SITE.arena, anel = new T.Mesh(new T.CylinderGeometry(a[2], 24, 14, 64, 1, true), new T.MeshLambertMaterial({ color: 0x9a978f, side: T.DoubleSide })); anel.position.set(a[0], 7, a[1]); anel.castShadow = true; base.add(anel); }

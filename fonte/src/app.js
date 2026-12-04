@@ -83,7 +83,7 @@ function montaTrilho() {
   const MC = 8, MW = 240, MH = 135;
   const mostraPrevia = (b, i) => {
     const im = previa.firstChild, base = $('#base'), x = b.offsetLeft + b.offsetWidth / 2;
-    im.style.backgroundImage = 'url(img/miniaturas.jpg)'; im.style.backgroundPosition = `${-(i % MC) * MW}px ${-Math.floor(i / MC) * MH}px`;
+    im.style.backgroundImage = 'url(img/miniaturas.jpg?v=2)'; im.style.backgroundPosition = `${-(i % MC) * MW}px ${-Math.floor(i / MC) * MH}px`;
     previa.lastChild.textContent = `${String(i + 1).padStart(2, '0')} · ${paineis[i].dataset.secao}`;
     previa.style.left = Math.max(MW / 2 + 9, Math.min(base.clientWidth - MW / 2 - 9, x)) + 'px'; previa.classList.add('visivel');
   };
@@ -281,8 +281,8 @@ function montaRenders() {
   const grade = $('#grade'), luz = $('#luz');
   RENDERS.forEach(([arq, nome]) => {
     const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = `<img src="img/${arq}.jpg" alt="${nome}" loading="lazy"><span>${nome}</span>`;
-    b.addEventListener('click', () => { $('img', luz).src = `img/${arq}.jpg`; $('img', luz).alt = nome; $('figcaption', luz).textContent = nome; luz.classList.add('aberta'); luz.setAttribute('aria-hidden', 'false'); });
+    b.innerHTML = `<img src="img/${arq}.jpg?v=2" alt="${nome}" loading="lazy"><span>${nome}</span>`;
+    b.addEventListener('click', () => { $('img', luz).src = `img/${arq}.jpg?v=2`; $('img', luz).alt = nome; $('figcaption', luz).textContent = nome; luz.classList.add('aberta'); luz.setAttribute('aria-hidden', 'false'); });
     grade.appendChild(b);
   });
   const fecha = () => { luz.classList.remove('aberta'); luz.setAttribute('aria-hidden', 'true'); };
@@ -294,7 +294,7 @@ function montaRenders() {
 let foca = () => {};
 function monta3D() {
   const canvas = $('#gl'), revela = $('#revela');
-  revela.style.backgroundImage = 'url(img/render-frontal.jpg)';
+  revela.style.backgroundImage = 'url(img/render-frontal.jpg?v=2)';
   const aviso = document.createElement('div'); aviso.textContent = 'Carregando o 3D';
   aviso.style.cssText = 'position:absolute;z-index:3;left:var(--m);top:calc(var(--chrome) + 14px);font-size:12.5px;color:#b4b4b4;pointer-events:none;opacity:0;transition:opacity .4s';
   palco.appendChild(aviso);
@@ -663,7 +663,7 @@ function monta3D() {
     const qual = X ? X.def.classe : noIG ? 'ig' : 'estande';
     if (qual !== conjunto) {                                         // troca de cena no mesmo canvas
       conjunto = qual; cenaAtual = X ? X.cena : noIG ? cenaI : cena; passe.scene = cenaAtual; if (X) X.sombra = true;
-      revela.style.backgroundImage = `url(img/${X && X.def.render ? X.def.render : noIG ? 'ig-final' : 'render-frontal'}.jpg)`; revela.style.opacity = 0;
+      revela.style.backgroundImage = `url(img/${X && X.def.render ? X.def.render : noIG ? 'ig-final' : 'render-frontal'}.jpg?v=2)`; revela.style.opacity = 0;
       if (noVisor) saiDoVisor();
       pv = p; vel = 0; renderer.shadowMap.needsUpdate = true; sombra = true; sombraI = true; precisa = 3;
     }

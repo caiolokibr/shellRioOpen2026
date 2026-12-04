@@ -192,7 +192,7 @@ export function montaJogo({ aoAbrir, aoFechar } = {}) {
     aoAbrir && aoAbrir();
     if (!img) {
       try {
-        const [fundo, praia, chao, atlas] = await Promise.all(['img/jogo/fundo.jpg', 'img/jogo/praia.webp', 'img/jogo/chao.jpg', 'img/jogo/atlas.webp'].map(carrega));
+        const [fundo, praia, chao, atlas] = await Promise.all(['img/jogo/fundo.jpg?v=2', 'img/jogo/praia.webp?v=2', 'img/jogo/chao.jpg?v=2', 'img/jogo/atlas.webp?v=2'].map(carrega));
         img = { fundo, praia: dobra(praia), chao: dobra(chao), atlas };
       } catch (e) { bComeca.textContent = 'Não foi possível carregar o jogo'; return; }
     }
